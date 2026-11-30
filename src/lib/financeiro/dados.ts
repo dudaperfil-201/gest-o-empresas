@@ -209,6 +209,22 @@ export const CARTEIRAS: Carteira[] = [
       { banco: 'Caixa', investimentos: [] },
     ],
   },
+  {
+    // Sérgio Coelho (PAI) — posição Itaú (out/2026). Individual (a Roseli terá carteira própria).
+    // Estrutura por CLASSE de ativo; valores mensais vêm do banco (financeiro_valores).
+    slug: 'sergio-pai', nome: 'Sérgio Coelho (pai)', tipo: 'brasil', contas: [
+      { banco: 'Pós-fixado', investimentos: [{ nome: 'Pós-fixado', valores: [] }] },
+      { banco: 'Prefixado', investimentos: [{ nome: 'Prefixado', valores: [] }] },
+      { banco: 'Inflação', investimentos: [{ nome: 'Inflação', valores: [] }] },
+      { banco: 'Renda Fixa Ativo', investimentos: [{ nome: 'Renda Fixa Ativo', valores: [] }] },
+      { banco: 'Multimercado', investimentos: [] },
+      { banco: 'Renda Variável', investimentos: [{ nome: 'Renda Variável', valores: [] }] },
+      { banco: 'Internacional', investimentos: [{ nome: 'Internacional', valores: [] }] },
+      { banco: 'Alternativos Líquidos', investimentos: [] },
+      { banco: 'Alternativos Ilíquidos', investimentos: [] },
+      { banco: 'Caixa', investimentos: [{ nome: 'Em conta', valores: [] }] },
+    ],
+  },
   // ── Internacional ──────────────────────────────────────────────────────
   // valores = valor em R$ (convertido pelo câmbio do mês); valoresMoeda = na moeda original.
   {
