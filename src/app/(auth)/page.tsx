@@ -8,6 +8,7 @@ const CARDS = [
   { chave: 'podeFinanceiro', href: '/financeiro', emoji: '💰', titulo: 'FINANCEIRO', cor: 'green', desc: 'Gestão de recursos financeiros e investimentos.' },
   { chave: 'podeFrota', href: '/frota', emoji: '🚗', titulo: 'FROTA', cor: 'amber', desc: 'Cadastro e gestão dos veículos da frota.' },
   { chave: 'podeRelatorios', href: '/relatorios', emoji: '📊', titulo: 'RELATÓRIO E DOCUMENTOS', cor: 'indigo', desc: 'Relatório Mensal, Em Atraso, Break Even e documentos por mês.' },
+  { chave: 'ehAdmin', href: '/sucessao', emoji: '🧬', titulo: 'SUCESSÃO', cor: 'rose', desc: 'Estrutura patrimonial e sucessória da família.' },
 ] as const
 
 // Classes literais (Tailwind não gera classes montadas dinamicamente).
@@ -16,6 +17,7 @@ const CORES: Record<string, { borda: string; texto: string; bg: string; bgHover:
   green: { borda: 'hover:border-green-400', texto: 'text-green-700', bg: 'bg-green-50', bgHover: 'group-hover:bg-green-100' },
   amber: { borda: 'hover:border-amber-400', texto: 'text-amber-700', bg: 'bg-amber-50', bgHover: 'group-hover:bg-amber-100' },
   indigo: { borda: 'hover:border-indigo-400', texto: 'text-indigo-700', bg: 'bg-indigo-50', bgHover: 'group-hover:bg-indigo-100' },
+  rose: { borda: 'hover:border-rose-400', texto: 'text-rose-700', bg: 'bg-rose-50', bgHover: 'group-hover:bg-rose-100' },
 }
 
 export default async function HomePage() {

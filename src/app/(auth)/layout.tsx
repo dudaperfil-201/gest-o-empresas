@@ -68,6 +68,11 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             </Link>
           )}
           {ehAdmin && (
+            <Link href="/sucessao" className="px-4 py-2 text-sm font-medium text-rose-700 border border-rose-200 rounded-lg bg-white hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all whitespace-nowrap">
+              🧬 Sucessão
+            </Link>
+          )}
+          {ehAdmin && (
             <Link href="/usuarios" className="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-700 hover:text-white hover:border-gray-700 transition-all whitespace-nowrap">
               👥 Usuários
             </Link>
@@ -139,6 +144,12 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <Link href="/relatorios" className="flex flex-col items-center gap-0.5 px-3 py-1 text-indigo-700">
             <span className="text-xl">📊</span>
             <span className="text-[10px] font-medium">Relat. e Docs</span>
+          </Link>
+        )}
+        {ehAdmin && (
+          <Link href="/sucessao" className="flex flex-col items-center gap-0.5 px-3 py-1 text-rose-700">
+            <span className="text-xl">🧬</span>
+            <span className="text-[10px] font-medium">Sucessão</span>
           </Link>
         )}
         {ehAdmin && (
