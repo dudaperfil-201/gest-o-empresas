@@ -223,19 +223,24 @@ export default async function SucessaoPage() {
           </div>
         </div>
 
-        {/* Exterior — La Jolla (offshore) */}
+        {/* Exterior — La Jolla Ltd. (offshore) */}
         <div className="mt-4 bg-white border border-slate-200 rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-bold text-slate-800">Exterior — La Jolla (offshore)</p>
+            <p className="font-bold text-slate-800">Exterior — La Jolla Ltd. (offshore)</p>
             <Selo tom="ok">Sucessão embutida ✅</Selo>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">Empresa nas <strong>Bahamas</strong> (constituída via BP Tax, 2022) · <strong>Eduardo 50% + Sérgio Filho 50%</strong> · brokerage na <strong>XP International (Miami)</strong> · aporte ≈ US$ 3 mi.</p>
-          <p className="text-xs text-green-700 mt-1">✅ <strong>Joint tenancy</strong> (sobrevivência) com os filhos: Eduardo → Sofia; Sérgio Filho → Luisa + Pedro → passa aos <strong>netos fora de inventário</strong>.</p>
-          <p className="text-xs text-slate-500 mt-1">Sócios não-residentes nos EUA + estrutura Bahamas → mitiga US estate tax/probate.</p>
-          <p className="text-xs text-amber-700 mt-1">⚠️ A confirmar: papel do <strong>Sérgio pai</strong> (consta KYC), titularidade da <strong>Avenue</strong> (US$) e se o custodiante é XP ou Itaú (no Financeiro a La Jolla está como Itaú Miami).</p>
+          <p className="text-xs text-slate-500 mt-0.5"><strong>IBC nº 210199 B</strong> — Commonwealth of The Bahamas (constituída 09/12/2022, via BPtax). Capital autorizado US$ 50.000 (50.000 ações s/ valor nominal). Diretores: <strong>Eduardo + Sérgio Filho</strong>. Brokerage na <strong>XP International (Miami)</strong>, aporte ≈ US$ 3 mi.</p>
+          <div className="mt-2 pl-3 border-l-2 border-slate-200 space-y-1">
+            <p className="text-xs text-slate-700">Eduardo <strong>50%</strong> — 25.000 ações, joint tenancy c/ <strong>Sofia</strong></p>
+            <p className="text-xs text-slate-700">Sérgio Filho <strong>50%</strong> — 12.500 c/ <strong>Luisa</strong> + 12.500 c/ <strong>Pedro</strong></p>
+          </div>
+          <p className="text-xs text-green-700 mt-1.5">✅ <strong>Joint tenancy with rights of survivorship</strong>: na morte do sócio, as ações passam ao filho co-titular <strong>automaticamente, fora de inventário</strong> — sucessão aos netos já montada.</p>
+          <p className="text-xs text-slate-500 mt-1">Sócios não-residentes nos EUA + IBC Bahamas classificada “Non-Included Entity” (substância econômica) → mitiga US estate tax/probate.</p>
+          <p className="text-xs text-amber-700 mt-1">⚠️ A confirmar: titularidade da <strong>Avenue</strong> (US$) e se o custodiante é XP ou Itaú (no Financeiro a La Jolla aparece como Itaú Miami). <em>Sérgio pai não é sócio nem diretor da La Jolla.</em></p>
           <div className="mt-2 flex flex-wrap gap-4">
-            <LinkDoc href={docs['exterior/la-jolla-incorporacao']} label="Formulário de incorporação" />
-            <LinkDoc href={docs['exterior/la-jolla-proposta']} label="Proposta BP Tax" />
+            <LinkDoc href={docs['exterior/la-jolla-certificado']} label="Certificado de incorporação" />
+            <LinkDoc href={docs['exterior/la-jolla-estatuto']} label="Estatuto (M&A)" />
+            <LinkDoc href={docs['exterior/la-jolla-registro-socios']} label="Registro de sócios" />
             <LinkDoc href={docs['exterior/la-jolla-brokerage-xp']} label="Brokerage XP" />
           </div>
         </div>
@@ -263,7 +268,7 @@ export default async function SucessaoPage() {
             { tom: 'risco' as const, t: 'FIM Golden Sky no nome pessoal', d: '≈ R$ 16,6 mi de Eduardo + Sérgio Filho, fora da blindagem e ilíquido. Avaliar alojar em holding e/ou cobrir com seguro. (É a maior ponta que sobrou no núcleo empresarial.)' },
             { tom: 'alerta' as const, t: 'Corrigir o regime nos contratos', d: 'Metvisa, Oyster e PAN qualificam Eduardo e Sérgio Filho como “comunhão parcial”, mas as certidões são separação total. Ajustar nas próximas alterações.' },
             { tom: 'alerta' as const, t: 'Geração seguinte', d: 'Após extinto o usufruto, a plena propriedade dos filhos passa normalmente na morte deles (cônjuge concorre com os netos). Pede testamento e acordo de sócios entre as 3 famílias.' },
-            { tom: 'alerta' as const, t: 'Exterior — confirmar pontos finais', d: 'La Jolla já é empresa nas Bahamas com joint tenancy p/ os netos (sucessão em boa parte resolvida). Confirmar: papel do Sérgio pai na estrutura, titularidade da Avenue, custodiante (XP × Itaú) e a solidez do wrapper p/ US estate tax (substância econômica + compliance anual).' },
+            { tom: 'alerta' as const, t: 'Exterior — confirmar pontos finais', d: 'La Jolla (IBC Bahamas) já tem joint tenancy com os netos = sucessão resolvida. Resta confirmar: titularidade da Avenue (US$), custodiante da La Jolla (XP × Itaú, que aparecem divergentes) e manter o compliance anual de substância econômica.' },
             { tom: 'alerta' as const, t: 'Declaração de Curatela', d: 'Incapacidade de um administrador trava a holding (procurações cessam). Definir administrador substituto no contrato + Declaração de Curatela.' },
             { tom: 'alerta' as const, t: 'Seguro de vida p/ ITCMD', d: 'Patrimônio ilíquido (imóveis, FIM, La Jolla) → herdeiros podem ter que vender a toque de caixa para pagar o imposto. Dimensionar um seguro.' },
           ].map((item, i) => (
