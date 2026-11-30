@@ -229,19 +229,19 @@ export default async function SucessaoPage() {
             <p className="font-bold text-slate-800">Exterior — La Jolla Ltd. (offshore)</p>
             <Selo tom="ok">Sucessão embutida ✅</Selo>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5"><strong>IBC nº 210199 B</strong> — Commonwealth of The Bahamas (constituída 09/12/2022, via BPtax). Capital autorizado US$ 50.000 (50.000 ações s/ valor nominal). Diretores: <strong>Eduardo + Sérgio Filho</strong>. Brokerage na <strong>XP International (Miami)</strong>, aporte ≈ US$ 3 mi.</p>
+          <p className="text-xs text-slate-500 mt-0.5"><strong>IBC nº 210199 B</strong> — Commonwealth of The Bahamas (constituída 09/12/2022, via BPtax). Capital autorizado US$ 50.000 (50.000 ações s/ valor nominal). Diretores: <strong>Eduardo + Sérgio Filho</strong>. Aporte ≈ US$ 3 mi. Brokerage de origem na XP International (Miami); <strong>hoje consolidada no Itaú Miami</strong>.</p>
           <div className="mt-2 pl-3 border-l-2 border-slate-200 space-y-1">
             <p className="text-xs text-slate-700">Eduardo <strong>50%</strong> — 25.000 ações, joint tenancy c/ <strong>Sofia</strong></p>
             <p className="text-xs text-slate-700">Sérgio Filho <strong>50%</strong> — 12.500 c/ <strong>Luisa</strong> + 12.500 c/ <strong>Pedro</strong></p>
           </div>
           <p className="text-xs text-green-700 mt-1.5">✅ <strong>Joint tenancy with rights of survivorship</strong>: na morte do sócio, as ações passam ao filho co-titular <strong>automaticamente, fora de inventário</strong> — sucessão aos netos já montada.</p>
           <p className="text-xs text-slate-500 mt-1">Sócios não-residentes nos EUA + IBC Bahamas classificada “Non-Included Entity” (substância econômica) → mitiga US estate tax/probate.</p>
-          <p className="text-xs text-amber-700 mt-1">⚠️ A confirmar: titularidade da <strong>Avenue</strong> (US$) e se o custodiante é XP ou Itaú (no Financeiro a La Jolla aparece como Itaú Miami). <em>Sérgio pai não é sócio nem diretor da La Jolla.</em></p>
+          <p className="text-xs text-green-700 mt-1">✅ <strong>Custodiante hoje: Itaú Miami</strong> — todo o offshore está consolidado ali (bate com o Financeiro). <strong>XP e Avenue zeradas</strong> (sem saldo). <em>Sérgio pai não é sócio nem diretor da La Jolla.</em></p>
           <div className="mt-2 flex flex-wrap gap-4">
             <LinkDoc href={docs['exterior/la-jolla-certificado']} label="Certificado de incorporação" />
             <LinkDoc href={docs['exterior/la-jolla-estatuto']} label="Estatuto (M&A)" />
             <LinkDoc href={docs['exterior/la-jolla-registro-socios']} label="Registro de sócios" />
-            <LinkDoc href={docs['exterior/la-jolla-brokerage-xp']} label="Brokerage XP" />
+            <LinkDoc href={docs['exterior/la-jolla-brokerage-xp']} label="Brokerage (origem XP)" />
           </div>
         </div>
       </Secao>
@@ -268,12 +268,12 @@ export default async function SucessaoPage() {
             { tom: 'risco' as const, t: 'FIM Golden Sky no nome pessoal', d: '≈ R$ 16,6 mi de Eduardo + Sérgio Filho, fora da blindagem e ilíquido. Avaliar alojar em holding e/ou cobrir com seguro. (É a maior ponta que sobrou no núcleo empresarial.)' },
             { tom: 'alerta' as const, t: 'Corrigir o regime nos contratos', d: 'Metvisa, Oyster e PAN qualificam Eduardo e Sérgio Filho como “comunhão parcial”, mas as certidões são separação total. Ajustar nas próximas alterações.' },
             { tom: 'alerta' as const, t: 'Geração seguinte', d: 'Após extinto o usufruto, a plena propriedade dos filhos passa normalmente na morte deles (cônjuge concorre com os netos). Pede testamento e acordo de sócios entre as 3 famílias.' },
-            { tom: 'alerta' as const, t: 'Exterior — confirmar pontos finais', d: 'La Jolla (IBC Bahamas) já tem joint tenancy com os netos = sucessão resolvida. Resta confirmar: titularidade da Avenue (US$), custodiante da La Jolla (XP × Itaú, que aparecem divergentes) e manter o compliance anual de substância econômica.' },
+            { tom: 'ok' as const, t: 'Exterior — resolvido', d: 'La Jolla (IBC Bahamas) tem joint tenancy com os netos = sucessão resolvida. Custodiante hoje é o Itaú Miami (XP e Avenue zeradas). Só manter o compliance anual de substância econômica.' },
             { tom: 'alerta' as const, t: 'Declaração de Curatela', d: 'Incapacidade de um administrador trava a holding (procurações cessam). Definir administrador substituto no contrato + Declaração de Curatela.' },
             { tom: 'alerta' as const, t: 'Seguro de vida p/ ITCMD', d: 'Patrimônio ilíquido (imóveis, FIM, La Jolla) → herdeiros podem ter que vender a toque de caixa para pagar o imposto. Dimensionar um seguro.' },
           ].map((item, i) => (
             <div key={i} className="bg-white border border-slate-200 rounded-xl p-3 flex items-start gap-3">
-              <div className="mt-0.5"><Selo tom={item.tom}>{item.tom === 'risco' ? 'Prioridade' : 'A fazer'}</Selo></div>
+              <div className="mt-0.5"><Selo tom={item.tom}>{item.tom === 'risco' ? 'Prioridade' : item.tom === 'ok' ? 'Feito ✅' : 'A fazer'}</Selo></div>
               <div>
                 <p className="font-semibold text-slate-800 text-sm">{item.t}</p>
                 <p className="text-xs text-slate-600 mt-0.5">{item.d}</p>
