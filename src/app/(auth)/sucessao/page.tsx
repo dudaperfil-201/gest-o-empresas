@@ -203,6 +203,7 @@ export default async function SucessaoPage() {
               <Selo tom="risco">Fora da blindagem</Selo>
               <Selo tom="alerta">Ilíquido (fundo fechado)</Selo>
             </div>
+            <div className="mt-2"><LinkDoc href={docs['fundos/fim-golden-sky']} label="Ver regulamento (FIM)" /></div>
           </div>
         </div>
         {/* Cadeia FIDC/FIM */}
@@ -216,7 +217,11 @@ export default async function SucessaoPage() {
             <span className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 font-medium">FIM Golden Sky</span>
           </div>
           <p className="text-xs text-slate-500 mt-2">Tributação toda diferida (sem come-cotas; 15% só na realização). <strong>RNX</strong> é um FIDC de terceiros à parte — a família só investe.</p>
-          <p className="text-xs text-slate-500 mt-1">Exterior: <strong>La Jolla</strong> (Itaú Miami) e <strong>Avenue</strong> (US$) — ver titularidade (estate tax / probate).</p>
+          <div className="mt-2 flex flex-wrap gap-4">
+            <LinkDoc href={docs['fundos/fidc-id-financial']} label="Regulamento FIDC ID Financial" />
+            <LinkDoc href={docs['fundos/fim-golden-sky']} label="Regulamento FIM Golden Sky" />
+          </div>
+          <p className="text-xs text-slate-500 mt-2">Exterior: <strong>La Jolla</strong> (Itaú Miami) e <strong>Avenue</strong> (US$) — ver titularidade (estate tax / probate).</p>
         </div>
       </Secao>
 

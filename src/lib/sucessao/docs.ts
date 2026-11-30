@@ -2,7 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 // Documentos-fonte do dossiê de sucessão (contratos sociais + certidões de casamento).
 // Bucket PRIVADO; servidos por signed URL de 1h, gerados no servidor (página é admin-only).
-// Paths: empresas/<slug>.pdf  e  casamentos/<slug>.pdf
+// Paths: empresas/<slug>.pdf · casamentos/<slug>.pdf · fundos/<slug>.pdf
 const BUCKET = 'sucessao-docs'
 
 // Retorna um mapa { 'empresas/pan': 'https://…signed', 'casamentos/eduardo-janara': '…' }
@@ -10,7 +10,7 @@ const BUCKET = 'sucessao-docs'
 export async function getDocsSucessao(): Promise<Record<string, string>> {
   const admin = createAdminClient()
   const out: Record<string, string> = {}
-  for (const pasta of ['empresas', 'casamentos'] as const) {
+  for (const pasta of ['empresas', 'casamentos', 'fundos'] as const) {
     try {
       const { data: arquivos } = await admin.storage.from(BUCKET).list(pasta, { limit: 1000 })
       for (const f of arquivos ?? []) {
