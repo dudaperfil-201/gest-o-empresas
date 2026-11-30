@@ -135,8 +135,18 @@ export default async function SucessaoPage() {
               <p className="font-bold text-slate-800">Oyster</p>
               <Selo tom="neutro">Fora da estrutura</Selo>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">Soc. unipessoal · <strong>100% Janara</strong> (150.000 q) — empresa operacional dela.</p>
+            <p className="text-xs text-slate-500 mt-0.5">Soc. unipessoal · <strong>100% Janara</strong> (150.000 q) — empresa operacional da esposa do Eduardo.</p>
             <p className="text-xs text-amber-700 mt-1">⚠️ Contrato qualifica o regime como “comunhão parcial”, mas é <strong>separação total</strong> — corrigir.</p>
+          </div>
+
+          {/* Seastar */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-bold text-slate-800">Seastar</p>
+              <Selo tom="neutro">Fora da estrutura</Selo>
+            </div>
+            <p className="text-xs text-slate-500 mt-0.5">Soc. unipessoal · <strong>100% Ana Carolina</strong> (150.000 q) — empresa operacional da esposa do Sérgio Filho (constituída 2024).</p>
+            <p className="text-xs text-slate-500 mt-1">Par da Oyster — cada nora tem a sua. Regime <strong>separação de bens</strong> (consta certo aqui ✅).</p>
           </div>
         </div>
       </Secao>
