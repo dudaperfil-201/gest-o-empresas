@@ -169,6 +169,17 @@ export default async function SucessaoPage() {
             <p className="text-xs text-slate-500 mt-1">Par da Oyster — cada nora tem a sua. Regime <strong>separação de bens</strong> (consta certo aqui ✅).</p>
             <div className="mt-2"><LinkDoc href={docs['empresas/seastar']} label="Ver contrato (Seastar)" /></div>
           </div>
+
+          {/* Summit */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-bold text-slate-800">Summit</p>
+              <Selo tom="neutro">Fora da estrutura</Selo>
+            </div>
+            <p className="text-xs text-slate-500 mt-0.5">Soc. unipessoal · <strong>100% Roseli</strong> (110.000 q) — confecção/vestuário e pranchas de surf. Era da Ana Carolina, passou p/ a Roseli em 2023.</p>
+            <p className="text-xs text-slate-500 mt-1">Empresa operacional da matriarca. Comunhão universal → <strong>50% é do Sérgio pai</strong> (massa comum).</p>
+            <div className="mt-2"><LinkDoc href={docs['empresas/summit']} label="Ver contrato (Summit)" /></div>
+          </div>
         </div>
       </Secao>
 
