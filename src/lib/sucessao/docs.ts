@@ -10,7 +10,7 @@ const BUCKET = 'sucessao-docs'
 export async function getDocsSucessao(): Promise<Record<string, string>> {
   const admin = createAdminClient()
   const out: Record<string, string> = {}
-  for (const pasta of ['empresas', 'casamentos', 'fundos'] as const) {
+  for (const pasta of ['empresas', 'casamentos', 'fundos', 'exterior'] as const) {
     try {
       const { data: arquivos } = await admin.storage.from(BUCKET).list(pasta, { limit: 1000 })
       for (const f of arquivos ?? []) {

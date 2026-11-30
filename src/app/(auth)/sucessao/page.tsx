@@ -221,7 +221,23 @@ export default async function SucessaoPage() {
             <LinkDoc href={docs['fundos/fidc-id-financial']} label="Regulamento FIDC ID Financial" />
             <LinkDoc href={docs['fundos/fim-golden-sky']} label="Regulamento FIM Golden Sky" />
           </div>
-          <p className="text-xs text-slate-500 mt-2">Exterior: <strong>La Jolla</strong> (Itaú Miami) e <strong>Avenue</strong> (US$) — ver titularidade (estate tax / probate).</p>
+        </div>
+
+        {/* Exterior — La Jolla (offshore) */}
+        <div className="mt-4 bg-white border border-slate-200 rounded-2xl p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-bold text-slate-800">Exterior — La Jolla (offshore)</p>
+            <Selo tom="ok">Sucessão embutida ✅</Selo>
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">Empresa nas <strong>Bahamas</strong> (constituída via BP Tax, 2022) · <strong>Eduardo 50% + Sérgio Filho 50%</strong> · brokerage na <strong>XP International (Miami)</strong> · aporte ≈ US$ 3 mi.</p>
+          <p className="text-xs text-green-700 mt-1">✅ <strong>Joint tenancy</strong> (sobrevivência) com os filhos: Eduardo → Sofia; Sérgio Filho → Luisa + Pedro → passa aos <strong>netos fora de inventário</strong>.</p>
+          <p className="text-xs text-slate-500 mt-1">Sócios não-residentes nos EUA + estrutura Bahamas → mitiga US estate tax/probate.</p>
+          <p className="text-xs text-amber-700 mt-1">⚠️ A confirmar: papel do <strong>Sérgio pai</strong> (consta KYC), titularidade da <strong>Avenue</strong> (US$) e se o custodiante é XP ou Itaú (no Financeiro a La Jolla está como Itaú Miami).</p>
+          <div className="mt-2 flex flex-wrap gap-4">
+            <LinkDoc href={docs['exterior/la-jolla-incorporacao']} label="Formulário de incorporação" />
+            <LinkDoc href={docs['exterior/la-jolla-proposta']} label="Proposta BP Tax" />
+            <LinkDoc href={docs['exterior/la-jolla-brokerage-xp']} label="Brokerage XP" />
+          </div>
         </div>
       </Secao>
 
@@ -247,7 +263,7 @@ export default async function SucessaoPage() {
             { tom: 'risco' as const, t: 'FIM Golden Sky no nome pessoal', d: '≈ R$ 16,6 mi de Eduardo + Sérgio Filho, fora da blindagem e ilíquido. Avaliar alojar em holding e/ou cobrir com seguro. (É a maior ponta que sobrou no núcleo empresarial.)' },
             { tom: 'alerta' as const, t: 'Corrigir o regime nos contratos', d: 'Metvisa, Oyster e PAN qualificam Eduardo e Sérgio Filho como “comunhão parcial”, mas as certidões são separação total. Ajustar nas próximas alterações.' },
             { tom: 'alerta' as const, t: 'Geração seguinte', d: 'Após extinto o usufruto, a plena propriedade dos filhos passa normalmente na morte deles (cônjuge concorre com os netos). Pede testamento e acordo de sócios entre as 3 famílias.' },
-            { tom: 'alerta' as const, t: 'Ativos no exterior', d: 'La Jolla e Avenue: checar titularidade (PF / offshore / trust) por causa de US estate tax e probate.' },
+            { tom: 'alerta' as const, t: 'Exterior — confirmar pontos finais', d: 'La Jolla já é empresa nas Bahamas com joint tenancy p/ os netos (sucessão em boa parte resolvida). Confirmar: papel do Sérgio pai na estrutura, titularidade da Avenue, custodiante (XP × Itaú) e a solidez do wrapper p/ US estate tax (substância econômica + compliance anual).' },
             { tom: 'alerta' as const, t: 'Declaração de Curatela', d: 'Incapacidade de um administrador trava a holding (procurações cessam). Definir administrador substituto no contrato + Declaração de Curatela.' },
             { tom: 'alerta' as const, t: 'Seguro de vida p/ ITCMD', d: 'Patrimônio ilíquido (imóveis, FIM, La Jolla) → herdeiros podem ter que vender a toque de caixa para pagar o imposto. Dimensionar um seguro.' },
           ].map((item, i) => (
