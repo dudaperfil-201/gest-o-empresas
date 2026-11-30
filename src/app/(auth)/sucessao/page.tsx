@@ -115,12 +115,13 @@ export default async function SucessaoPage() {
           </div>
 
           {/* PAN */}
-          <div className="bg-white border border-red-200 rounded-2xl p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="font-bold text-slate-800">PAN</p>
-              <Selo tom="risco">A confirmar 🔴</Selo>
+              <Selo tom="ok">Blindada ✅</Selo>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">Contrato ainda escaneado — dono e doação <strong>não confirmados</strong>.</p>
+            <p className="text-xs text-slate-500 mt-0.5"><strong>100% da Black Fortune Holding</strong> (1.920.000 q). Desde ago/2022 o Sérgio pai se retirou e cedeu as quotas à Black Fortune.</p>
+            <p className="text-xs text-green-700 mt-1">Como a Black Fortune é dos filhos (usufruto + gravames), a PAN entrou <strong>na estrutura blindada</strong> — não está mais no nome pessoal do patriarca.</p>
             <div className="mt-3 pl-3 border-l-2 border-slate-200 space-y-1.5">
               <p className="text-xs text-slate-400">detém 100% de ↓</p>
               <div className="bg-slate-50 rounded-lg px-3 py-1.5 text-sm text-slate-700"><strong>IMG</strong> — Ind. Máquinas <span className="text-slate-400">(2.120.000 q)</span></div>
@@ -178,17 +179,17 @@ export default async function SucessaoPage() {
       </Secao>
 
       {/* 4 — AÇÃO CENTRAL */}
-      <Secao n="4" titulo="Ação central (patriarca) — em grande parte FEITA" cor="bg-violet-600">
+      <Secao n="4" titulo="Ação central (patriarca) — FEITA nas 3 holdings" cor="bg-violet-600">
         <div className="bg-white border border-violet-200 rounded-2xl p-4">
           <p className="text-sm text-slate-700">
             A recomendação principal era <strong>doar as quotas aos filhos com reserva de usufruto vitalício + cláusulas de blindagem</strong> (trava o ITCMD na alíquota de hoje, antecipa a sucessão, evita inventário e mantém o controle/renda dos pais).
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Selo tom="ok">✅ OB Holding — feito (2020)</Selo>
-            <Selo tom="ok">✅ Black Fortune — feito (2020)</Selo>
-            <Selo tom="risco">🔴 PAN — confirmar</Selo>
+            <Selo tom="ok">✅ OB Holding — doada (2020)</Selo>
+            <Selo tom="ok">✅ Black Fortune — doada (2020)</Selo>
+            <Selo tom="ok">✅ PAN — via Black Fortune (2022)</Selo>
           </div>
-          <p className="text-xs text-slate-500 mt-3">Com OB Holding e Black Fortune já doadas, o risco da comunhão universal do patriarca está <strong>largamente neutralizado</strong> nelas (as quotas já são dos filhos; os pais ficam só com o usufruto).</p>
+          <p className="text-xs text-slate-500 mt-3">As <strong>três holdings</strong> estão dentro da estrutura blindada (quotas dos filhos, usufruto dos pais). A PAN entrou em 2022, quando o patriarca se retirou e passou as quotas à Black Fortune. O risco da comunhão universal do patriarca sobre o <strong>núcleo empresarial</strong> está <strong>neutralizado</strong>.</p>
         </div>
       </Secao>
 
@@ -196,9 +197,8 @@ export default async function SucessaoPage() {
       <Secao n="5" titulo="Pontas soltas e plano de ação" cor="bg-orange-500">
         <div className="space-y-2.5">
           {[
-            { tom: 'risco' as const, t: 'Confirmar a PAN', d: 'Pegar o contrato da PAN em PDF pesquisável — ela detém 100% da IMG. Confirmar o dono e se foi doada com usufruto/gravames. Se estiver no nome do patriarca sem doação, é a última ponta real da estrutura.' },
-            { tom: 'risco' as const, t: 'FIM Golden Sky no nome pessoal', d: '≈ R$ 16,6 mi de Eduardo + Sérgio Filho, fora da blindagem e ilíquido. Avaliar alojar em holding e/ou cobrir com seguro.' },
-            { tom: 'alerta' as const, t: 'Corrigir o regime nos contratos', d: 'Metvisa e Oyster qualificam o regime como “comunhão parcial”, mas as certidões são separação total. Ajustar nas próximas alterações.' },
+            { tom: 'risco' as const, t: 'FIM Golden Sky no nome pessoal', d: '≈ R$ 16,6 mi de Eduardo + Sérgio Filho, fora da blindagem e ilíquido. Avaliar alojar em holding e/ou cobrir com seguro. (É a maior ponta que sobrou no núcleo empresarial.)' },
+            { tom: 'alerta' as const, t: 'Corrigir o regime nos contratos', d: 'Metvisa, Oyster e PAN qualificam Eduardo e Sérgio Filho como “comunhão parcial”, mas as certidões são separação total. Ajustar nas próximas alterações.' },
             { tom: 'alerta' as const, t: 'Geração seguinte', d: 'Após extinto o usufruto, a plena propriedade dos filhos passa normalmente na morte deles (cônjuge concorre com os netos). Pede testamento e acordo de sócios entre as 3 famílias.' },
             { tom: 'alerta' as const, t: 'Ativos no exterior', d: 'La Jolla e Avenue: checar titularidade (PF / offshore / trust) por causa de US estate tax e probate.' },
             { tom: 'alerta' as const, t: 'Declaração de Curatela', d: 'Incapacidade de um administrador trava a holding (procurações cessam). Definir administrador substituto no contrato + Declaração de Curatela.' },
