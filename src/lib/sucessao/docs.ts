@@ -14,9 +14,10 @@ export async function getDocsSucessao(): Promise<Record<string, string>> {
     try {
       const { data: arquivos } = await admin.storage.from(BUCKET).list(pasta, { limit: 1000 })
       for (const f of arquivos ?? []) {
-        if (!f.name.toLowerCase().endsWith('.pdf')) continue
+        // aceita PDF e imagens (contratos vêm em PDF; certidões às vezes em JPG/PNG)
+        if (!/\.(pdf|jpe?g|png|webp)$/i.test(f.name)) continue
         const { data: s } = await admin.storage.from(BUCKET).createSignedUrl(`${pasta}/${f.name}`, 3600)
-        if (s?.signedUrl) out[`${pasta}/${f.name.replace(/\.pdf$/i, '')}`] = s.signedUrl
+        if (s?.signedUrl) out[`${pasta}/${f.name.replace(/\.[^.]+$/, '')}`] = s.signedUrl
       }
     } catch { /* pasta/bucket ainda não existe */ }
   }
