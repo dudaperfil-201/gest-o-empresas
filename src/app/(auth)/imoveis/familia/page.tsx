@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { exigirGestao } from '@/lib/auth'
+import EditarImovel from './EditarImovel'
 
 // IMÓVEIS FAMÍLIA — registro-mestre de todos os imóveis do grupo (locados e não locados),
 // vindo da tabela `imoveis_grupo` (importada da planilha). Exibido AGRUPADO POR PROPRIETÁRIO.
@@ -56,6 +57,10 @@ export default async function ImoveisFamiliaPage() {
     mapa.set(chave, arr)
   }
   const grupos = [...mapa.entries()].sort((a, b) => b[1].length - a[1].length)
+
+  // Sugestões para os <datalist> do formulário de edição (proprietários e cidades já usados).
+  const proprietariosLista = [...new Set(imoveis.map(i => (i.proprietario ?? '').trim()).filter(Boolean))].sort()
+  const cidadesLista = [...new Set(imoveis.map(i => (i.cidade ?? '').trim()).filter(Boolean))].sort()
 
   const totalLocados = imoveis.filter(i => (i.status ?? '').toUpperCase().includes('LOCADO')).length
   const totalPessoal = imoveis.filter(i => (i.status ?? '').toUpperCase().includes('PESSOAL')).length
@@ -147,9 +152,12 @@ export default async function ImoveisFamiliaPage() {
                             </p>
                           )}
                         </div>
-                        {valor && (
-                          <span className="shrink-0 text-sm font-semibold text-gray-700 whitespace-nowrap">{valor}</span>
-                        )}
+                        <div className="shrink-0 flex flex-col items-end gap-1.5">
+                          {valor && (
+                            <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">{valor}</span>
+                          )}
+                          <EditarImovel imovel={im} proprietarios={proprietariosLista} cidades={cidadesLista} />
+                        </div>
                       </div>
                     )
                   })}
