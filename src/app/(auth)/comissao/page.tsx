@@ -13,7 +13,7 @@ export default async function ComissaoPage() {
       <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
         <Link href="/" className="hover:text-blue-600">Início</Link>
         <span>/</span>
-        <Link href="/imoveis" className="hover:text-blue-600">Imóveis</Link>
+        <Link href="/imoveis/locacao" className="hover:text-blue-600">Empresas</Link>
         <span>/</span>
         <span className="text-gray-900 font-medium">Comissão</span>
       </div>
