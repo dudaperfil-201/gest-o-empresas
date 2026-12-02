@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { atualizarImovelGrupo } from '@/app/actions/imoveis-grupo'
+import { atualizarImovelGrupo, excluirImovelGrupo } from '@/app/actions/imoveis-grupo'
 
 export type ImovelGrupo = {
   id: string
@@ -28,7 +28,9 @@ export default function EditarImovel({ imovel, proprietarios, cidades }: {
   const router = useRouter()
   const [aberto, setAberto] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const ocupado = loading || excluindo
 
   async function salvar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -37,6 +39,20 @@ export default function EditarImovel({ imovel, proprietarios, cidades }: {
     const fd = new FormData(e.currentTarget)
     const r = await atualizarImovelGrupo(imovel.id, fd)
     setLoading(false)
+    if (!r.ok) { setErro(r.erro); return }
+    setAberto(false)
+    router.refresh()
+  }
+
+  async function excluir() {
+    if (!confirm(
+      `Excluir o imóvel "${imovel.descricao || 'sem descrição'}"?\n\n` +
+      `Essa ação é permanente e não pode ser desfeita.`
+    )) return
+    setExcluindo(true)
+    setErro(null)
+    const r = await excluirImovelGrupo(imovel.id)
+    setExcluindo(false)
     if (!r.ok) { setErro(r.erro); return }
     setAberto(false)
     router.refresh()
@@ -87,14 +103,18 @@ export default function EditarImovel({ imovel, proprietarios, cidades }: {
 
               {erro && <p className="text-sm text-red-600">{erro}</p>}
 
-              <div className="flex gap-2 pt-1">
-                <button type="submit" disabled={loading}
+              <div className="flex items-center gap-2 pt-1">
+                <button type="submit" disabled={ocupado}
                   className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-60">
                   {loading ? 'Salvando…' : 'Salvar'}
                 </button>
-                <button type="button" onClick={() => setAberto(false)} disabled={loading}
+                <button type="button" onClick={() => setAberto(false)} disabled={ocupado}
                   className="px-4 py-2 border border-gray-300 text-gray-600 rounded-lg text-sm hover:bg-gray-50 transition-colors disabled:opacity-60">
                   Cancelar
+                </button>
+                <button type="button" onClick={excluir} disabled={ocupado}
+                  className="ml-auto px-3 py-2 text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-60">
+                  {excluindo ? 'Excluindo…' : '🗑️ Excluir'}
                 </button>
               </div>
             </form>

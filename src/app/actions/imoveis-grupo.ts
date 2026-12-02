@@ -49,3 +49,18 @@ export async function atualizarImovelGrupo(id: string, fd: FormData): Promise<Re
   revalidatePath('/imoveis/familia')
   return { ok: true }
 }
+
+// Exclui um imóvel do registro-mestre. Permanente (a confirmação é feita na tela).
+// Obs.: a planilha continua sendo a fonte — uma reimportação futura traria o imóvel de volta.
+export async function excluirImovelGrupo(id: string): Promise<Resultado> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { ok: false, erro: 'Sua sessão expirou. Saia e entre novamente.' }
+  if (!id) return { ok: false, erro: 'Imóvel inválido.' }
+
+  const { error } = await supabase.from('imoveis_grupo').delete().eq('id', id)
+  if (error) return { ok: false, erro: error.message }
+
+  revalidatePath('/imoveis/familia')
+  return { ok: true }
+}
