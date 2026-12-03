@@ -18,6 +18,17 @@ export type ImovelGrupo = {
   endereco: string | null
 }
 
+// Selos (status) disponíveis. LOCADO = imóvel alugado; os demais classificam os não-alugados
+// (da família em geral, ou pessoal de cada membro). Valor legado fora da lista (ex.: "PESSOAL"
+// puro) é preservado e aparece como opção extra até ser reclassificado.
+export const STATUS_OPCOES = [
+  'LOCADO',
+  'IMOVEL DA FAMILIA',
+  'PESSOAL FAMILIA SERGIO PAI',
+  'PESSOAL FAMILIA EDUARDO',
+  'PESSOAL FAMILIA SERGIO FILHO',
+]
+
 // Botão "Editar" + modal com o formulário do imóvel. Salva via server action e atualiza a lista.
 // proprietarios/cidades alimentam <datalist> (sugestões) sem travar — dá pra digitar um novo.
 export default function EditarImovel({ imovel, proprietarios, cidades }: {
@@ -31,6 +42,12 @@ export default function EditarImovel({ imovel, proprietarios, cidades }: {
   const [excluindo, setExcluindo] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const ocupado = loading || excluindo
+
+  // Selo atual + opções (inclui valor legado fora da lista para não perdê-lo no select).
+  const statusAtual = imovel.status ?? ''
+  const opcoesStatus = statusAtual && !STATUS_OPCOES.includes(statusAtual)
+    ? [statusAtual, ...STATUS_OPCOES]
+    : STATUS_OPCOES
 
   async function salvar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -87,7 +104,14 @@ export default function EditarImovel({ imovel, proprietarios, cidades }: {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {campo('descricao', 'Descrição / identificação', { full: true })}
                 {campo('proprietario', 'Proprietário', { list: 'lista-proprietarios' })}
-                {campo('status', 'Status', { list: 'lista-status', placeholder: 'LOCADO / PESSOAL' })}
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Selo (status)</label>
+                  <select name="status" defaultValue={statusAtual}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">— sem selo —</option>
+                    {opcoesStatus.map(o => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                </div>
                 {campo('cidade', 'Cidade', { list: 'lista-cidades' })}
                 {campo('valor_texto', 'Valor', { placeholder: 'R$ 000.000,00' })}
                 {campo('endereco', 'Endereço', { full: true })}
@@ -99,7 +123,6 @@ export default function EditarImovel({ imovel, proprietarios, cidades }: {
 
               <datalist id="lista-proprietarios">{proprietarios.map(p => <option key={p} value={p} />)}</datalist>
               <datalist id="lista-cidades">{cidades.map(c => <option key={c} value={c} />)}</datalist>
-              <datalist id="lista-status"><option value="LOCADO" /><option value="PESSOAL" /></datalist>
 
               {erro && <p className="text-sm text-red-600">{erro}</p>}
 

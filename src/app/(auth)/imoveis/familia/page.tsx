@@ -21,11 +21,12 @@ type Imovel = {
   endereco: string | null
 }
 
-// "LOCADO" → verde; "PESSOAL" → azul; resto → cinza.
+// LOCADO → verde; PESSOAL (de qualquer membro) → azul; IMOVEL DA FAMILIA → índigo; resto → cinza.
 function corStatus(status: string | null): string {
   const s = (status ?? '').toUpperCase()
   if (s.includes('LOCADO')) return 'bg-green-100 text-green-700'
   if (s.includes('PESSOAL')) return 'bg-blue-100 text-blue-700'
+  if (s.includes('FAMILIA') || s.includes('FAMÍLIA')) return 'bg-indigo-100 text-indigo-700'
   return 'bg-gray-100 text-gray-600'
 }
 
