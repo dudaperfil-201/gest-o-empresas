@@ -21,12 +21,15 @@ type Imovel = {
   endereco: string | null
 }
 
-// LOCADO → verde; PESSOAL (de qualquer membro) → azul; IMOVEL DA FAMILIA → índigo; resto → cinza.
+// Cor do selo = DE QUEM é o imóvel. Cada família/membro tem sua cor para distinguir à vista.
+// Ordem importa: os membros são checados antes do "PESSOAL" genérico e do "FAMILIA".
 function corStatus(status: string | null): string {
   const s = (status ?? '').toUpperCase()
-  if (s.includes('LOCADO')) return 'bg-green-100 text-green-700'
-  if (s.includes('PESSOAL')) return 'bg-blue-100 text-blue-700'
-  if (s.includes('FAMILIA') || s.includes('FAMÍLIA')) return 'bg-indigo-100 text-indigo-700'
+  if (s.includes('SERGIO PAI')) return 'bg-amber-100 text-amber-800'   // pessoal Sérgio pai
+  if (s.includes('SERGIO FILHO')) return 'bg-rose-100 text-rose-700'   // pessoal Sérgio filho
+  if (s.includes('EDUARDO')) return 'bg-blue-100 text-blue-700'        // pessoal Eduardo
+  if (s.includes('PESSOAL')) return 'bg-slate-100 text-slate-700'      // pessoal genérico (legado)
+  if (s.includes('FAMILIA') || s.includes('FAMÍLIA')) return 'bg-indigo-100 text-indigo-700' // da família
   return 'bg-gray-100 text-gray-600'
 }
 
