@@ -63,8 +63,10 @@ export default async function ImoveisFamiliaPage() {
   const proprietariosLista = [...new Set(imoveis.map(i => (i.proprietario ?? '').trim()).filter(Boolean))].sort()
   const cidadesLista = [...new Set(imoveis.map(i => (i.cidade ?? '').trim()).filter(Boolean))].sort()
 
-  const totalLocados = imoveis.filter(i => (i.status ?? '').toUpperCase().includes('LOCADO')).length
-  const totalPessoal = imoveis.filter(i => (i.status ?? '').toUpperCase().includes('PESSOAL')).length
+  const up = (s: string | null) => (s ?? '').toUpperCase()
+  // Da família = patrimônio comum (IMOVEL DA FAMILIA); pessoal = de um membro específico.
+  const totalFamilia = imoveis.filter(i => { const s = up(i.status); return (s.includes('FAMILIA') || s.includes('FAMÍLIA')) && !s.includes('PESSOAL') }).length
+  const totalPessoal = imoveis.filter(i => up(i.status).includes('PESSOAL')).length
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -100,13 +102,13 @@ export default async function ImoveisFamiliaPage() {
               <p className="text-2xl font-bold text-emerald-600">{imoveis.length}</p>
               <p className="text-xs text-emerald-700 font-medium mt-0.5">IMÓVEIS</p>
             </div>
-            <div className="text-center bg-indigo-50 rounded-lg py-4 px-2">
-              <p className="text-2xl font-bold text-indigo-600">{grupos.length}</p>
-              <p className="text-xs text-indigo-700 font-medium mt-0.5">PROPRIETÁRIOS</p>
+            <div className="text-center bg-slate-100 rounded-lg py-4 px-2">
+              <p className="text-2xl font-bold text-slate-600">{grupos.length}</p>
+              <p className="text-xs text-slate-700 font-medium mt-0.5">PROPRIETÁRIOS</p>
             </div>
-            <div className="text-center bg-green-50 rounded-lg py-4 px-2">
-              <p className="text-2xl font-bold text-green-600">{totalLocados}</p>
-              <p className="text-xs text-green-700 font-medium mt-0.5">LOCADOS</p>
+            <div className="text-center bg-indigo-50 rounded-lg py-4 px-2">
+              <p className="text-2xl font-bold text-indigo-600">{totalFamilia}</p>
+              <p className="text-xs text-indigo-700 font-medium mt-0.5">DA FAMÍLIA</p>
             </div>
             <div className="text-center bg-blue-50 rounded-lg py-4 px-2">
               <p className="text-2xl font-bold text-blue-600">{totalPessoal}</p>

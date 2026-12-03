@@ -18,11 +18,10 @@ export type ImovelGrupo = {
   endereco: string | null
 }
 
-// Selos (status) disponíveis. LOCADO = imóvel alugado; os demais classificam os não-alugados
-// (da família em geral, ou pessoal de cada membro). Valor legado fora da lista (ex.: "PESSOAL"
-// puro) é preservado e aparece como opção extra até ser reclassificado.
+// Selos (status) = DE QUEM é o imóvel (não se está alugado — isso vive no card Locação).
+// IMOVEL DA FAMILIA (patrimônio comum, inclui os antes marcados "LOCADO") ou pessoal de cada
+// membro. Valor legado fora da lista (ex.: "PESSOAL" puro) é preservado como opção extra.
 export const STATUS_OPCOES = [
-  'LOCADO',
   'IMOVEL DA FAMILIA',
   'PESSOAL FAMILIA SERGIO PAI',
   'PESSOAL FAMILIA EDUARDO',
