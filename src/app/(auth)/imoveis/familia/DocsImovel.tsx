@@ -1,18 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { listarDocsImovel, uploadDocImovel, removerDocImovel, type DocImovel } from '@/app/actions/imoveis-docs'
 
 // Botão "📎 Documentos" + painel para guardar escrituras/contratos/matrículas de UM imóvel.
-// Carrega a lista do Storage ao abrir; sobe vários arquivos; abre (URL assinada) e remove.
+// Carrega a lista do Storage ao abrir; sobe vários arquivos por ARRASTAR-E-SOLTAR ou clique;
+// abre (URL assinada) e remove.
 const fmtTam = (n: number) => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`
 const fmtData = (iso: string) => { try { return new Date(iso).toLocaleDateString('pt-BR') } catch { return '' } }
 
 export default function DocsImovel({ imovelId, descricao }: { imovelId: string; descricao: string | null }) {
+  const inputRef = useRef<HTMLInputElement>(null)
   const [aberto, setAberto] = useState(false)
   const [docs, setDocs] = useState<DocImovel[]>([])
   const [carregando, setCarregando] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [arrastando, setArrastando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
   async function recarregar() {
@@ -21,18 +24,23 @@ export default function DocsImovel({ imovelId, descricao }: { imovelId: string; 
   }
   function abrir() { setAberto(true); setErro(null); recarregar() }
 
-  async function enviar(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = e.currentTarget
-    const fd = new FormData(form)
+  async function enviarArquivos(lista: FileList | File[]) {
+    const arquivos = Array.from(lista).filter(f => f && f.size > 0)
+    if (arquivos.length === 0) return
+    const fd = new FormData()
     fd.set('imovelId', imovelId)
-    if ((fd.getAll('arquivos') as File[]).every(f => !f || f.size === 0)) { setErro('Selecione ao menos um arquivo.'); return }
+    for (const f of arquivos) fd.append('arquivos', f)
     setEnviando(true); setErro(null)
     const r = await uploadDocImovel(fd)
     setEnviando(false)
+    if (inputRef.current) inputRef.current.value = ''
     if (!r.ok) { setErro(r.erro); return }
-    form.reset()
     recarregar()
+  }
+
+  function onDrop(e: React.DragEvent) {
+    e.preventDefault(); setArrastando(false)
+    if (!enviando && e.dataTransfer.files?.length) enviarArquivos(e.dataTransfer.files)
   }
 
   async function excluir(path: string, nome: string) {
@@ -63,19 +71,26 @@ export default function DocsImovel({ imovelId, descricao }: { imovelId: string; 
             </div>
 
             <div className="p-5 space-y-4">
-              {/* Upload */}
-              <form onSubmit={enviar} className="rounded-xl border border-dashed border-sky-300 bg-sky-50/50 p-4">
-                <label className="block text-xs font-medium text-gray-600 mb-2">Adicionar documentos (escritura, contrato, matrícula…)</label>
-                <input type="file" name="arquivos" multiple
-                  className="block w-full text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-sky-600 file:text-white hover:file:bg-sky-700" />
-                <div className="flex items-center justify-between mt-3">
-                  <span className="text-[11px] text-gray-400">PDF, imagem, Word… até 25 MB cada.</span>
-                  <button type="submit" disabled={enviando}
-                    className="px-4 py-1.5 bg-sky-600 text-white rounded-lg text-sm font-medium hover:bg-sky-700 transition-colors disabled:opacity-60">
-                    {enviando ? 'Enviando…' : 'Enviar'}
-                  </button>
-                </div>
-              </form>
+              {/* Drop zone: arrastar-e-soltar OU clicar para escolher */}
+              <div
+                role="button" tabIndex={0}
+                onClick={() => !enviando && inputRef.current?.click()}
+                onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !enviando) { e.preventDefault(); inputRef.current?.click() } }}
+                onDragOver={e => { e.preventDefault(); if (!arrastando) setArrastando(true) }}
+                onDragLeave={e => { e.preventDefault(); setArrastando(false) }}
+                onDrop={onDrop}
+                aria-disabled={enviando}
+                className={`rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors ${
+                  arrastando ? 'border-sky-500 bg-sky-100' : 'border-sky-300 bg-sky-50/50 hover:bg-sky-50'
+                } ${enviando ? 'opacity-60 pointer-events-none' : ''}`}>
+                <input ref={inputRef} type="file" multiple className="hidden"
+                  onChange={e => { if (e.target.files?.length) enviarArquivos(e.target.files) }} />
+                <p className="text-3xl mb-1">{enviando ? '⏳' : '📎'}</p>
+                <p className="text-sm font-medium text-gray-700">
+                  {enviando ? 'Enviando…' : arrastando ? 'Solte para enviar' : 'Arraste os arquivos aqui'}
+                </p>
+                {!enviando && <p className="text-[11px] text-gray-400 mt-1">ou clique para escolher · escritura, contrato, matrícula… até 25 MB cada</p>}
+              </div>
 
               {erro && <p className="text-sm text-red-600">{erro}</p>}
 
