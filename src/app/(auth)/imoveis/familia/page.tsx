@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { exigirGestao } from '@/lib/auth'
 import EditarImovel from './EditarImovel'
+import DocsImovel from './DocsImovel'
 
 // IMÓVEIS FAMÍLIA — registro-mestre de todos os imóveis do grupo (locados e não locados),
 // vindo da tabela `imoveis_grupo` (importada da planilha). Exibido AGRUPADO POR PROPRIETÁRIO.
@@ -163,6 +164,7 @@ export default async function ImoveisFamiliaPage() {
                             <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">{valor}</span>
                           )}
                           <EditarImovel imovel={im} proprietarios={proprietariosLista} cidades={cidadesLista} />
+                          <DocsImovel imovelId={im.id} descricao={im.descricao} />
                         </div>
                       </div>
                     )
