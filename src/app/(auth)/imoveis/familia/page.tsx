@@ -25,11 +25,11 @@ type Imovel = {
 // Ordem importa: os membros são checados antes do "PESSOAL" genérico e do "FAMILIA".
 function corStatus(status: string | null): string {
   const s = (status ?? '').toUpperCase()
-  if (s.includes('SERGIO PAI')) return 'bg-amber-100 text-amber-800'   // pessoal Sérgio pai
-  if (s.includes('SERGIO FILHO')) return 'bg-rose-100 text-rose-700'   // pessoal Sérgio filho
-  if (s.includes('EDUARDO')) return 'bg-blue-100 text-blue-700'        // pessoal Eduardo
-  if (s.includes('PESSOAL')) return 'bg-slate-100 text-slate-700'      // pessoal genérico (legado)
-  if (s.includes('FAMILIA') || s.includes('FAMÍLIA')) return 'bg-indigo-100 text-indigo-700' // da família
+  if (s.includes('SERGIO PAI')) return 'bg-amber-100 text-amber-800'     // pessoal Sérgio pai
+  if (s.includes('SERGIO FILHO')) return 'bg-rose-100 text-rose-700'     // pessoal Sérgio filho
+  if (s.includes('EDUARDO')) return 'bg-violet-100 text-violet-700'      // pessoal Eduardo
+  if (s.includes('PESSOAL')) return 'bg-slate-100 text-slate-700'        // pessoal genérico (legado)
+  if (s.includes('FAMILIA') || s.includes('FAMÍLIA')) return 'bg-teal-100 text-teal-700' // da família
   return 'bg-gray-100 text-gray-600'
 }
 
@@ -109,9 +109,9 @@ export default async function ImoveisFamiliaPage() {
               <p className="text-2xl font-bold text-slate-600">{grupos.length}</p>
               <p className="text-xs text-slate-700 font-medium mt-0.5">PROPRIETÁRIOS</p>
             </div>
-            <div className="text-center bg-indigo-50 rounded-lg py-4 px-2">
-              <p className="text-2xl font-bold text-indigo-600">{totalFamilia}</p>
-              <p className="text-xs text-indigo-700 font-medium mt-0.5">DA FAMÍLIA</p>
+            <div className="text-center bg-teal-50 rounded-lg py-4 px-2">
+              <p className="text-2xl font-bold text-teal-600">{totalFamilia}</p>
+              <p className="text-xs text-teal-700 font-medium mt-0.5">DA FAMÍLIA</p>
             </div>
             <div className="text-center bg-blue-50 rounded-lg py-4 px-2">
               <p className="text-2xl font-bold text-blue-600">{totalPessoal}</p>
