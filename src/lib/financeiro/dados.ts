@@ -212,17 +212,20 @@ export const CARTEIRAS: Carteira[] = [
   {
     // Sérgio Coelho (PAI) — posição Itaú (out/2026). Individual (a Roseli terá carteira própria).
     // Estrutura por CLASSE de ativo; valores mensais vêm do banco (financeiro_valores).
+    // Detalhada ativo por ativo pelas CLASSES (importador "Posição a mercado" do Itaú):
+    // classes vazias aqui, os ativos vêm do banco (financeiro_valores). Mesmo padrão de
+    // Itaú Eduardo/Serginho. (Banco do Brasil é conta à parte, só no banco.)
     slug: 'sergio-pai', nome: 'Sérgio Coelho (pai)', tipo: 'brasil', contas: [
-      { banco: 'Pós-fixado', investimentos: [{ nome: 'Pós-fixado', valores: [] }] },
-      { banco: 'Prefixado', investimentos: [{ nome: 'Prefixado', valores: [] }] },
-      { banco: 'Inflação', investimentos: [{ nome: 'Inflação', valores: [] }] },
-      { banco: 'Renda Fixa Ativo', investimentos: [{ nome: 'Renda Fixa Ativo', valores: [] }] },
+      { banco: 'Pós-fixado', investimentos: [] },
+      { banco: 'Prefixado', investimentos: [] },
+      { banco: 'Inflação', investimentos: [] },
+      { banco: 'Renda Fixa Ativo', investimentos: [] },
       { banco: 'Multimercado', investimentos: [] },
-      { banco: 'Renda Variável', investimentos: [{ nome: 'Renda Variável', valores: [] }] },
-      { banco: 'Internacional', investimentos: [{ nome: 'Internacional', valores: [] }] },
+      { banco: 'Renda Variável', investimentos: [] },
+      { banco: 'Internacional', investimentos: [] },
       { banco: 'Alternativos Líquidos', investimentos: [] },
       { banco: 'Alternativos Ilíquidos', investimentos: [] },
-      { banco: 'Caixa', investimentos: [{ nome: 'Em conta', valores: [] }] },
+      { banco: 'Caixa', investimentos: [] },
     ],
   },
   // ── Internacional ──────────────────────────────────────────────────────
