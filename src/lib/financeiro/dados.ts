@@ -228,6 +228,14 @@ export const CARTEIRAS: Carteira[] = [
       { banco: 'Caixa', investimentos: [] },
     ],
   },
+  {
+    // Roseli Maria Morelli Coelho (MÃE) — Banco do Brasil (ag. 401-4, c/ 170553-9).
+    // Individual, mesmos critérios do Sérgio (pai). Valores mensais vêm do banco
+    // (financeiro_valores). Hoje só tem BB (Rende Fácil + CDB DI, pós-fixado/DI).
+    slug: 'roseli', nome: 'Roseli Coelho (mãe)', tipo: 'brasil', contas: [
+      { banco: 'Banco do Brasil', investimentos: [] },
+    ],
+  },
   // ── Internacional ──────────────────────────────────────────────────────
   // valores = valor em R$ (convertido pelo câmbio do mês); valoresMoeda = na moeda original.
   {
