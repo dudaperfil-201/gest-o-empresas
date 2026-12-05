@@ -125,14 +125,23 @@ export default function BotaoPdfApps({ dados }: { dados: RelatorioApps }) {
         // Linha
         doc.setDrawColor(22, 128, 61); doc.setLineWidth(1.5)
         for (let i = 0; i < ev.length - 1; i++) doc.line(px(i), py(ev[i].total), px(i + 1), py(ev[i + 1].total))
-        // Marcadores + rótulos do eixo X (mês parcial = bolinha vazada)
+        // Marcadores + rótulos do eixo X: INICIAL do mês (J F M…) + ano sob cada janeiro
+        // (mês parcial = bolinha vazada). Com muitos meses, só 1º/último levam marcador.
+        const INIC = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
+        const muitos = ev.length > 18
         for (let i = 0; i < ev.length; i++) {
           const X = px(i), Y = py(ev[i].total)
-          doc.setDrawColor(22, 128, 61); doc.setLineWidth(1)
-          if (ev[i].parcial) doc.setFillColor(255, 255, 255); else doc.setFillColor(22, 128, 61)
-          doc.circle(X, Y, 2.2, 'FD')
+          if (!muitos || i === 0 || i === ev.length - 1) {
+            doc.setDrawColor(22, 128, 61); doc.setLineWidth(1)
+            if (ev[i].parcial) doc.setFillColor(255, 255, 255); else doc.setFillColor(22, 128, 61)
+            doc.circle(X, Y, 2.2, 'FD')
+          }
           doc.setTextColor(...CINZA); doc.setFontSize(7)
-          doc.text(ev[i].abrev, X, baseline + 12, { align: 'center' })
+          doc.text(INIC[ev[i].mes - 1], X, baseline + 11, { align: 'center' })
+          if (ev[i].mes === 1 || i === 0) {
+            doc.setFontSize(6); doc.setTextColor(148, 163, 184)
+            doc.text(`'${String(ev[i].ano).slice(2)}`, X, baseline + 20, { align: 'center' })
+          }
         }
         // Rótulo do último ponto
         const ult = ev[ev.length - 1]
