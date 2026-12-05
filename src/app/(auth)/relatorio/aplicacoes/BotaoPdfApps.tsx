@@ -80,6 +80,69 @@ export default function BotaoPdfApps({ dados }: { dados: RelatorioApps }) {
         margin: { left: margem, right: margem },
       })
 
+      // ----- Gráfico de evolução do patrimônio (linha + área, vetorial) -----
+      const ev = dados.evolucao
+      if (ev.length >= 2) {
+        const compact = (n: number) => {
+          const a = Math.abs(n)
+          if (a >= 1e9) return 'R$ ' + (n / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' bi'
+          if (a >= 1e6) return 'R$ ' + (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi'
+          if (a >= 1e3) return 'R$ ' + Math.round(n / 1e3).toLocaleString('pt-BR') + ' mil'
+          return 'R$ ' + Math.round(n).toLocaleString('pt-BR')
+        }
+        const alturaBloco = 180
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let gy = (doc as any).lastAutoTable.finalY + 26
+        if (gy + alturaBloco > doc.internal.pageSize.getHeight() - 50) { doc.addPage(); gy = 50 }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(17, 24, 39)
+        doc.text('Evolução do patrimônio', margem, gy)
+        gy += 14
+
+        const plotX = margem + 56
+        const plotTop = gy
+        const plotH = 118
+        const baseline = plotTop + plotH
+        const plotRight = larg - margem - 8
+        const plotW = plotRight - plotX
+        const maxV = (Math.max(...ev.map(p => p.total)) || 1) * 1.12
+        const px = (i: number) => ev.length === 1 ? plotX + plotW / 2 : plotX + (plotW * i) / (ev.length - 1)
+        const py = (v: number) => baseline - plotH * (v / maxV)
+
+        // Grades horizontais + rótulos no eixo Y
+        doc.setFontSize(7); doc.setTextColor(...CINZA); doc.setDrawColor(229, 231, 235); doc.setLineWidth(0.5)
+        for (let g = 0; g <= 4; g++) {
+          const yy = baseline - (plotH * g) / 4
+          doc.line(plotX, yy, plotRight, yy)
+          doc.text(compact((maxV * g) / 4), plotX - 6, yy + 2, { align: 'right' })
+        }
+        // Área sob a linha (verde claro), por trapézios
+        doc.setFillColor(220, 252, 231)
+        for (let i = 0; i < ev.length - 1; i++) {
+          const x1 = px(i), y1 = py(ev[i].total), x2 = px(i + 1), y2 = py(ev[i + 1].total)
+          doc.triangle(x1, baseline, x1, y1, x2, y2, 'F')
+          doc.triangle(x1, baseline, x2, y2, x2, baseline, 'F')
+        }
+        // Linha
+        doc.setDrawColor(22, 128, 61); doc.setLineWidth(1.5)
+        for (let i = 0; i < ev.length - 1; i++) doc.line(px(i), py(ev[i].total), px(i + 1), py(ev[i + 1].total))
+        // Marcadores + rótulos do eixo X (mês parcial = bolinha vazada)
+        for (let i = 0; i < ev.length; i++) {
+          const X = px(i), Y = py(ev[i].total)
+          doc.setDrawColor(22, 128, 61); doc.setLineWidth(1)
+          if (ev[i].parcial) doc.setFillColor(255, 255, 255); else doc.setFillColor(22, 128, 61)
+          doc.circle(X, Y, 2.2, 'FD')
+          doc.setTextColor(...CINZA); doc.setFontSize(7)
+          doc.text(ev[i].abrev, X, baseline + 12, { align: 'center' })
+        }
+        // Rótulo do último ponto
+        const ult = ev[ev.length - 1]
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(22, 128, 61)
+        doc.text(compact(ult.total), px(ev.length - 1), py(ult.total) - 6, { align: 'right' })
+        doc.setFont('helvetica', 'normal')
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ;(doc as any).lastAutoTable.finalY = baseline + 22
+      }
+
       // Detalhe por carteira (Brasil, depois Internacional)
       const secao = (titulo: string, lista: CarteiraRel[]) => {
         if (lista.length === 0) return

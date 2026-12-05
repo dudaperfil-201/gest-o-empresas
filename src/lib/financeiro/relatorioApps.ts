@@ -25,7 +25,11 @@ export type RelatorioApps = {
   cambioDolar: number | null; cambioEuro: number | null
   parcial: boolean; nPendentes: number
   brasil: CarteiraRel[]; internacional: CarteiraRel[]
+  evolucao: PontoEvolucao[]
 }
+
+// Patrimônio total do grupo em cada mês COM dado — alimenta o gráfico de evolução do PDF.
+export type PontoEvolucao = { abrev: string; mes: number; ano: number; total: number; parcial: boolean }
 
 // Último mês COM dado da carteira (para ordenar por grandeza real mesmo com o mês atual pendente).
 function ultimoComDado(c: Carteira, meses: Mes[]): number {
@@ -113,6 +117,14 @@ export async function montarRelatorioApps(mesParam?: number): Promise<RelatorioA
   const parcial = todas.some(c => !c.temMes || c.parcial)
   const nPendentes = todas.filter(c => !c.temMes || c.parcial).length
 
+  // Evolução do patrimônio total mês a mês (só os meses reais com dado — exclui o mês
+  // "fantasma" de navegação). Marca cada mês como parcial se alguma carteira falta/incompleta.
+  const evolucao: PontoEvolucao[] = meses.map((m, j) => ({
+    abrev: m.abrev, mes: m.mes, ano: m.ano,
+    total: carteiras.reduce((s, c) => s + saldoCarteira(c, j), 0),
+    parcial: !carteiras.every(c => carteiraTemMes(c, j) && !carteiraParcial(c, j)),
+  }))
+
   const nomeMes = navMeses[i].nome.charAt(0) + navMeses[i].nome.slice(1).toLowerCase()
   const mesAno = `${navMeses[i].nome}/${navMeses[i].ano}`
   const geradoEm = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -121,6 +133,6 @@ export async function montarRelatorioApps(mesParam?: number): Promise<RelatorioA
     i, meses, navMeses, nomeMes, mesAno, geradoEm,
     totalGeral, totalBrasil, totalIntl, pctBrasil: pct(totalBrasil), pctIntl: pct(totalIntl),
     totalAnterior, variacaoPct, subiu, mesAnteriorAbrev: i > 0 ? navMeses[i - 1].abrev : null,
-    cambioDolar, cambioEuro, parcial, nPendentes, brasil, internacional,
+    cambioDolar, cambioEuro, parcial, nPendentes, brasil, internacional, evolucao,
   }
 }
