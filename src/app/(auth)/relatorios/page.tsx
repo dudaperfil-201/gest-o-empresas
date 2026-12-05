@@ -3,7 +3,7 @@ import { exigirRelatorios } from '@/lib/auth'
 
 // Tela-hub da área "Relatório e Documentos": dois cards (Relatórios / Documentos).
 const CARDS = [
-  { href: '/relatorio', emoji: '📊', titulo: 'RELATÓRIOS', desc: 'Relatório Mensal, Em Atraso e Break Even.', cor: 'indigo' },
+  { href: '/relatorio', emoji: '📊', titulo: 'RELATÓRIOS', desc: 'Mensal, Aplicações financeiras, Em Atraso e Break Even.', cor: 'indigo' },
   { href: '/documentos', emoji: '📁', titulo: 'DOCUMENTOS', desc: 'Documentos importantes arquivados mês a mês.', cor: 'amber' },
 ] as const
 
