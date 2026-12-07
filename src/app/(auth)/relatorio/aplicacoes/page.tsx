@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { exigirRelatorios } from '@/lib/auth'
 import { montarRelatorioApps, type CarteiraRel } from '@/lib/financeiro/relatorioApps'
 import AbasRelatorios from '../../AbasRelatorios'
+import AbasAplicacoes from './AbasAplicacoes'
 import BotaoPdfApps from './BotaoPdfApps'
 
 const brl = (n: number) => 'R$ ' + (n ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
@@ -94,6 +95,7 @@ export default async function RelatorioAplicacoesPage({ searchParams }: { search
       </div>
 
       <AbasRelatorios atual="aplicacoes" />
+      <AbasAplicacoes atual="detalhado" />
 
       <div className="flex items-center justify-between mb-5 gap-3 flex-wrap">
         <div>

@@ -6,7 +6,8 @@ import { exigirRelatorios } from '@/lib/auth'
 // para alternar rápido entre eles.)
 const CARDS = [
   { href: '/relatorio/mensal', emoji: '📄', titulo: 'ALUGUÉIS', desc: 'Aluguéis recebidos e pendentes, mês a mês.', cor: 'indigo' },
-  { href: '/relatorio/aplicacoes', emoji: '💰', titulo: 'APLICAÇÕES', desc: 'Carteiras de investimento e evolução do patrimônio.', cor: 'emerald' },
+  { href: '/relatorio/aplicacoes', emoji: '💰', titulo: 'APLICAÇÕES — DETALHADO', desc: 'Cada carteira aberta por instituição e ativo.', cor: 'emerald' },
+  { href: '/relatorio/aplicacoes/instituicao', emoji: '🏦', titulo: 'APLICAÇÕES — POR INSTITUIÇÃO/PESSOA', desc: 'Só o total de cada carteira (Eduardo, Sérgio Pai, IMG, METVISA…).', cor: 'emerald' },
   { href: '/relatorio-atraso', emoji: '⚠️', titulo: 'ALUGUÉIS EM ATRASO', desc: 'Inquilinos com aluguel em atraso.', cor: 'rose' },
   { href: '/break-even', emoji: '💸', titulo: 'BREAK EVEN', desc: 'Distribuição de lucros e ponto de equilíbrio.', cor: 'amber' },
 ] as const
