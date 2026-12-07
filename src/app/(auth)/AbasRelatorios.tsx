@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 // Abas de navegação entre os relatórios. `atual` destaca a aba da página.
 const ABAS = [
-  { chave: 'mensal', href: '/relatorio', label: '📄 Mensal' },
+  { chave: 'mensal', href: '/relatorio/mensal', label: '📄 Mensal' },
   { chave: 'aplicacoes', href: '/relatorio/aplicacoes', label: '💰 Aplicações' },
   { chave: 'atraso', href: '/relatorio-atraso', label: '⚠️ Em Atraso' },
   { chave: 'breakeven', href: '/break-even', label: '💸 Break Even' },
