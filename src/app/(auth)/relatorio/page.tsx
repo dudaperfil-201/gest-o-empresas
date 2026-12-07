@@ -5,9 +5,9 @@ import { exigirRelatorios } from '@/lib/auth'
 // Cada card leva ao relatório correspondente. (Os relatórios ainda têm as abas-pílula no topo
 // para alternar rápido entre eles.)
 const CARDS = [
-  { href: '/relatorio/mensal', emoji: '📄', titulo: 'MENSAL', desc: 'Aluguéis recebidos e pendentes, mês a mês.', cor: 'indigo' },
+  { href: '/relatorio/mensal', emoji: '📄', titulo: 'ALUGUÉIS', desc: 'Aluguéis recebidos e pendentes, mês a mês.', cor: 'indigo' },
   { href: '/relatorio/aplicacoes', emoji: '💰', titulo: 'APLICAÇÕES', desc: 'Carteiras de investimento e evolução do patrimônio.', cor: 'emerald' },
-  { href: '/relatorio-atraso', emoji: '⚠️', titulo: 'EM ATRASO', desc: 'Inquilinos com aluguel em atraso.', cor: 'rose' },
+  { href: '/relatorio-atraso', emoji: '⚠️', titulo: 'ALUGUÉIS EM ATRASO', desc: 'Inquilinos com aluguel em atraso.', cor: 'rose' },
   { href: '/break-even', emoji: '💸', titulo: 'BREAK EVEN', desc: 'Distribuição de lucros e ponto de equilíbrio.', cor: 'amber' },
 ] as const
 

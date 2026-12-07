@@ -39,7 +39,7 @@ export default async function RelatorioMensalPage({ searchParams }: { searchPara
 
       <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Relatório Mensal</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Aluguéis</h2>
           <p className="text-sm text-gray-500 capitalize mt-0.5">{nomeMes}</p>
         </div>
         <a
