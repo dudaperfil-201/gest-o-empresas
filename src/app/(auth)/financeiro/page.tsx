@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { saldoCarteira, brl, contaTemMes, contaRelevanteNoMes, carteiraParcial, carteiraTemMes, type Carteira } from '@/lib/financeiro/dados'
+import { saldoCarteira, saldoCarteiraUsd, brl, fmtMoeda, contaTemMes, contaRelevanteNoMes, carteiraParcial, carteiraTemMes, type Carteira } from '@/lib/financeiro/dados'
 import { carregarFinanceiro, proximoMes } from '@/lib/financeiro/carregar'
 import { exigirFinanceiro } from '@/lib/auth'
 
@@ -76,6 +76,8 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
     const anterior = podeVariacao ? saldoCarteira(c, i - 1) : null
     const variacaoPct = anterior && anterior !== 0 ? ((c.saldo - anterior) / anterior) * 100 : null
     const subiu = anterior !== null && c.saldo >= anterior
+    // Carteira internacional (La Jolla, Real State USA): mostra também o total em US$.
+    const usd = c.temMes ? saldoCarteiraUsd(c, i) : 0
     return (
       <Link key={c.slug} href={`/financeiro/${c.slug}?mes=${i + 1}`}
         className={`border rounded-xl p-5 transition-all ${c.temMes ? 'bg-white border-gray-200 hover:border-green-300 hover:shadow-sm' : 'bg-gray-50 border-dashed border-gray-300'}`}>
@@ -86,6 +88,9 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
         {c.temMes
           ? <p className="text-2xl font-bold text-green-700">{brl(c.saldo)}</p>
           : <p className="text-sm font-medium text-gray-400">Aguardando extrato</p>}
+        {usd > 0 && (
+          <p className="text-sm font-semibold text-gray-500">{fmtMoeda('US$', usd)}</p>
+        )}
         {anterior !== null && (
           <p className="text-xs text-gray-500 mt-0.5">
             {navMeses[i - 1].abrev}: {brl(anterior)}
