@@ -14,7 +14,8 @@ const sanitizar = (nome: string) =>
 const nomeAmigavel = (nomeArquivo: string) => nomeArquivo.replace(/^\d+_\d+_/, '').replace(/_/g, ' ')
 
 type Resultado = { ok: true } | { ok: false; erro: string }
-export type DocImovel = { nome: string; path: string; url: string; tamanho: number; criadoEm: string }
+// `url` = abre/visualiza no navegador; `urlDownload` = força BAIXAR (salvar no aparelho) com o nome real.
+export type DocImovel = { nome: string; path: string; url: string; urlDownload: string; tamanho: number; criadoEm: string }
 
 // Lista os documentos de um imóvel (mais recentes primeiro), com URL assinada (1h).
 export async function listarDocsImovel(imovelId: string): Promise<DocImovel[]> {
@@ -33,11 +34,15 @@ export async function listarDocsImovel(imovelId: string): Promise<DocImovel[]> {
   for (const a of arquivos ?? []) {
     if (a.id === null) continue // subpasta, ignora
     const path = `${imovelId}/${a.name}`
+    const nome = nomeAmigavel(a.name)
     const { data: s } = await admin.storage.from(BUCKET).createSignedUrl(path, 3600)
+    // URL com Content-Disposition: attachment → o navegador BAIXA em vez de abrir (celular/PC).
+    const { data: sd } = await admin.storage.from(BUCKET).createSignedUrl(path, 3600, { download: nome })
     docs.push({
-      nome: nomeAmigavel(a.name),
+      nome,
       path,
       url: s?.signedUrl ?? '',
+      urlDownload: sd?.signedUrl ?? s?.signedUrl ?? '',
       tamanho: (a.metadata?.size as number) ?? 0,
       criadoEm: a.created_at ?? '',
     })

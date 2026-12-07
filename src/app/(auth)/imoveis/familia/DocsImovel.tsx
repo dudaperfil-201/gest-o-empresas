@@ -100,20 +100,34 @@ export default function DocsImovel({ imovelId, descricao }: { imovelId: string; 
               ) : docs.length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-4">Nenhum documento ainda.</p>
               ) : (
-                <ul className="divide-y divide-gray-100">
-                  {docs.map(d => (
-                    <li key={d.path} className="flex items-center justify-between gap-3 py-2.5">
-                      <a href={d.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 group">
-                        <span className="text-sm text-sky-700 group-hover:underline block truncate">{d.nome}</span>
-                        <span className="text-[11px] text-gray-400">{fmtTam(d.tamanho)}{d.criadoEm ? ` · ${fmtData(d.criadoEm)}` : ''}</span>
-                      </a>
-                      <button onClick={() => excluir(d.path, d.nome)}
-                        className="text-xs font-medium text-red-600 border border-red-200 rounded-lg px-2.5 py-1 hover:bg-red-50 transition-colors shrink-0">
-                        Remover
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  {docs.length > 1 && (
+                    <a href={`/api/imoveis/docs-zip?imovelId=${encodeURIComponent(imovelId)}`} download="documentos.zip"
+                      className="flex items-center justify-center gap-1.5 text-sm font-semibold text-white bg-sky-600 rounded-lg px-3 py-2 hover:bg-sky-700 transition-colors">
+                      ⬇️ Baixar todos ({docs.length}) em .zip
+                    </a>
+                  )}
+                  <ul className="divide-y divide-gray-100">
+                    {docs.map(d => (
+                      <li key={d.path} className="flex items-center justify-between gap-3 py-2.5">
+                        <a href={d.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 group">
+                          <span className="text-sm text-sky-700 group-hover:underline block truncate">{d.nome}</span>
+                          <span className="text-[11px] text-gray-400">{fmtTam(d.tamanho)}{d.criadoEm ? ` · ${fmtData(d.criadoEm)}` : ''}</span>
+                        </a>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <a href={d.urlDownload} download={d.nome}
+                            className="text-xs font-medium text-sky-700 border border-sky-200 rounded-lg px-2.5 py-1 hover:bg-sky-50 transition-colors">
+                            ⬇️ Baixar
+                          </a>
+                          <button onClick={() => excluir(d.path, d.nome)}
+                            className="text-xs font-medium text-red-600 border border-red-200 rounded-lg px-2.5 py-1 hover:bg-red-50 transition-colors">
+                            Remover
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </div>
           </div>
