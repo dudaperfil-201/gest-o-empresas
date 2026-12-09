@@ -1,45 +1,11 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { exigirGestao } from '@/lib/auth'
-import EditarImovel from './EditarImovel'
-import DocsImovel from './DocsImovel'
+import ListaImoveisFamilia, { type Imovel } from './ListaImoveisFamilia'
 
 // IMÓVEIS FAMÍLIA — registro-mestre de todos os imóveis do grupo (locados e não locados),
 // vindo da tabela `imoveis_grupo` (importada da planilha). Exibido AGRUPADO POR PROPRIETÁRIO.
-
-type Imovel = {
-  id: string
-  ordem: number | null
-  numero: string | null
-  descricao: string | null
-  proprietario: string | null
-  status: string | null
-  cidade: string | null
-  cad_imob: string | null
-  insc_imob: string | null
-  matricula: string | null
-  valor_texto: string | null
-  endereco: string | null
-}
-
-// Cor do selo = DE QUEM é o imóvel. Cada família/membro tem sua cor para distinguir à vista.
-// Ordem importa: os membros são checados antes do "PESSOAL" genérico e do "FAMILIA".
-function corStatus(status: string | null): string {
-  const s = (status ?? '').toUpperCase()
-  if (s.includes('SERGIO PAI')) return 'bg-amber-100 text-amber-800'     // pessoal Sérgio pai
-  if (s.includes('SERGIO FILHO')) return 'bg-rose-100 text-rose-700'     // pessoal Sérgio filho
-  if (s.includes('EDUARDO')) return 'bg-violet-100 text-violet-700'      // pessoal Eduardo
-  if (s.includes('PESSOAL')) return 'bg-slate-100 text-slate-700'        // pessoal genérico (legado)
-  if (s.includes('FAMILIA') || s.includes('FAMÍLIA')) return 'bg-teal-100 text-teal-700' // da família
-  return 'bg-gray-100 text-gray-600'
-}
-
-// Mostra o valor só quando parece um valor de verdade (ignora "X", vazio…).
-function valorExibivel(v: string | null): string | null {
-  const t = (v ?? '').trim()
-  if (!t || t.toUpperCase() === 'X') return null
-  return t
-}
+// A lista (grupos recolhíveis + busca) é renderizada pelo client component ListaImoveisFamilia.
 
 export default async function ImoveisFamiliaPage() {
   await exigirGestao()
@@ -120,59 +86,8 @@ export default async function ImoveisFamiliaPage() {
             </div>
           </div>
 
-          {/* Um bloco recolhível por proprietário (o maior já aberto). */}
-          <div className="space-y-3">
-            {grupos.map(([proprietario, lista], gi) => (
-              <details key={proprietario} open={gi === 0}
-                className="bg-white border border-gray-200 rounded-xl overflow-hidden group">
-                <summary className="flex items-center justify-between gap-3 px-5 py-3 cursor-pointer select-none hover:bg-gray-50">
-                  <span className="flex items-center gap-2 font-semibold text-gray-900">
-                    <span className="text-gray-400 group-open:rotate-90 transition-transform">▸</span>
-                    {proprietario}
-                  </span>
-                  <span className="text-sm text-gray-500">{lista.length} imóve{lista.length === 1 ? 'l' : 'is'}</span>
-                </summary>
-
-                <div className="border-t border-gray-100 divide-y divide-gray-100">
-                  {lista.map(im => {
-                    const valor = valorExibivel(im.valor_texto)
-                    return (
-                      <div key={im.id} className="px-5 py-3 flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex items-center flex-wrap gap-2">
-                            <span className="font-medium text-gray-900">{im.descricao || '—'}</span>
-                            {im.status && (
-                              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${corStatus(im.status)}`}>
-                                {im.status}
-                              </span>
-                            )}
-                            {im.cidade && (
-                              <span className="text-[11px] text-gray-500">📍 {im.cidade}</span>
-                            )}
-                          </div>
-                          {im.endereco && <p className="text-sm text-gray-500 mt-0.5 truncate">{im.endereco}</p>}
-                          {(im.matricula || im.cad_imob) && (
-                            <p className="text-xs text-gray-400 mt-0.5">
-                              {im.matricula ? `Matrícula ${im.matricula}` : ''}
-                              {im.matricula && im.cad_imob ? ' · ' : ''}
-                              {im.cad_imob ? `Cad. ${im.cad_imob}` : ''}
-                            </p>
-                          )}
-                        </div>
-                        <div className="shrink-0 flex flex-col items-end gap-1.5">
-                          {valor && (
-                            <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">{valor}</span>
-                          )}
-                          <EditarImovel imovel={im} proprietarios={proprietariosLista} cidades={cidadesLista} />
-                          <DocsImovel imovelId={im.id} descricao={im.descricao} />
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </details>
-            ))}
-          </div>
+          {/* Grupos recolhíveis por proprietário (fechados por padrão) + busca. */}
+          <ListaImoveisFamilia grupos={grupos} proprietarios={proprietariosLista} cidades={cidadesLista} />
         </>
       )}
     </div>
