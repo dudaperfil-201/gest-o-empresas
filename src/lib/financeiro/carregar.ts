@@ -21,7 +21,7 @@ type Row = { carteira_slug: string; banco: string; investimento: string; ano: nu
 //  - serginho/eduardo já salvos daquele mês (ou 0/vazio se for mês novo).
 // Cada mês tem seu registro na tabela break_even → o mês novo começa em branco e os
 // anteriores ficam guardados.
-export type BreakEvenMes = { ano: number; mes: number; rnxRendimento: number; serginho: number; eduardo: number }
+export type BreakEvenMes = { ano: number; mes: number; rnxRendimento: number; serginho: number; eduardo: number; percentual: number }
 
 export async function getBreakEven(): Promise<BreakEvenMes | null> {
   try {
@@ -44,17 +44,34 @@ export async function getBreakEven(): Promise<BreakEvenMes | null> {
 
     // Valores salvos do Break Even daquele mês (try próprio: se a tabela ainda não existir,
     // o quadro segue funcionando com Serginho/Eduardo em branco).
-    let serginho = 0, eduardo = 0
+    // percentual: regra de distribuição DAQUELE mês. Mês sem registro (novo) nasce em 50%
+    // (a regra atual); meses já salvos trazem o seu percentual (10% nos antigos). Se a
+    // coluna ainda não existir (migração 026 não rodada), relê sem ela e assume 10%.
+    let serginho = 0, eduardo = 0, percentual = 0.50
     try {
-      const { data: be } = await supabase
+      const r1 = await supabase
         .from('break_even')
-        .select('serginho,eduardo')
+        .select('serginho,eduardo,percentual')
         .eq('ano', ult.ano).eq('mes', ult.mes)
         .maybeSingle()
-      if (be) { serginho = Number(be.serginho) || 0; eduardo = Number(be.eduardo) || 0 }
+      let be = r1.data as { serginho: number; eduardo: number; percentual?: number } | null
+      if (r1.error) {
+        // coluna percentual ainda não existe → lê sem ela (mês antigo = 10%)
+        const r2 = await supabase
+          .from('break_even')
+          .select('serginho,eduardo')
+          .eq('ano', ult.ano).eq('mes', ult.mes)
+          .maybeSingle()
+        be = r2.data ? { ...r2.data, percentual: 0.10 } : null
+      }
+      if (be) {
+        serginho = Number(be.serginho) || 0
+        eduardo = Number(be.eduardo) || 0
+        percentual = be.percentual != null ? Number(be.percentual) : 0.10
+      }
     } catch { /* tabela ainda não criada */ }
 
-    return { ano: ult.ano, mes: ult.mes, rnxRendimento, serginho, eduardo }
+    return { ano: ult.ano, mes: ult.mes, rnxRendimento, serginho, eduardo, percentual }
   } catch {
     return null
   }

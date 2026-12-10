@@ -100,11 +100,11 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               <PainelColapsavel titulo="📊 Indicadores">
                 <IndicadoresPanel />
               </PainelColapsavel>
-              {/* Break Even: distribuição de lucros (10% ÷ 3) — sanfona */}
+              {/* Break Even: distribuição de lucros (% ÷ 3) — sanfona */}
               {breakEven && (
                 <PainelColapsavel titulo="💸 Break Even">
                   <BreakEven ano={breakEven.ano} mes={breakEven.mes} rnxRendimento={breakEven.rnxRendimento}
-                    serginho={breakEven.serginho} eduardo={breakEven.eduardo} />
+                    serginho={breakEven.serginho} eduardo={breakEven.eduardo} percentual={breakEven.percentual} />
                 </PainelColapsavel>
               )}
               {/* Gráfico da evolução do patrimônio total */}

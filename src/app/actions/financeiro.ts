@@ -134,18 +134,26 @@ export async function importarExtratoPdfAction(formData: FormData): Promise<Resu
   }
 }
 
-// Salva (upsert) o Break Even de um mês: os rendimentos digitados (Serginho/Eduardo) e o
-// rendimento automático da RNX congelado. Um registro por (ano, mes).
+// Salva (upsert) o Break Even de um mês: os rendimentos digitados (Serginho/Eduardo), o
+// rendimento automático da RNX congelado e o percentual de distribuição DAQUELE mês. Um
+// registro por (ano, mes). O percentual vem da tela (mês novo = 50%; mês antigo mantém o seu).
 export async function salvarBreakEven(
-  ano: number, mes: number, serginho: number, eduardo: number, rnx: number,
+  ano: number, mes: number, serginho: number, eduardo: number, rnx: number, percentual: number,
 ): Promise<{ ok: true } | { ok: false; erro: string }> {
   await exigirFinanceiro()
   if (!ano || !mes) return { ok: false, erro: 'Mês/ano inválido.' }
   const supabase = await createClient()
-  const { error } = await supabase.from('break_even').upsert(
-    { ano, mes, serginho, eduardo, rnx, atualizado_em: new Date().toISOString() },
-    { onConflict: 'ano,mes' },
-  )
-  if (error) return { ok: false, erro: error.message }
+  const linha = { ano, mes, serginho, eduardo, rnx, percentual, atualizado_em: new Date().toISOString() }
+  const { error } = await supabase.from('break_even').upsert(linha, { onConflict: 'ano,mes' })
+  if (error) {
+    // Coluna percentual ainda não existe (migração 026 não rodada) → salva sem ela.
+    if (/percentual/i.test(error.message)) {
+      const { percentual: _p, ...semPct } = linha
+      const { error: e2 } = await supabase.from('break_even').upsert(semPct, { onConflict: 'ano,mes' })
+      if (e2) return { ok: false, erro: e2.message }
+      return { ok: true }
+    }
+    return { ok: false, erro: error.message }
+  }
   return { ok: true }
 }
