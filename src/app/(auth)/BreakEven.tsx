@@ -1,9 +1,10 @@
 'use client'
 
 // Quadro BREAK EVEN: distribuição de lucros do MÊS CORRENTE. Serginho e Eduardo são
-// digitados; RNX vem automático (diferença dos 2 últimos meses). Calcula 10% ÷ 3.
-// Cada mês é salvo no banco (tabela break_even) — o mês novo começa em branco e os
-// anteriores ficam guardados. Salva no botão Salvar (e também ao sair do campo).
+// digitados; RNX vem automático (diferença dos 2 últimos meses). Calcula `percentual` ÷ 3.
+// O percentual é POR MÊS: mês novo nasce em 50% (regra atual); meses já salvos mantêm o seu
+// (10% nos antigos). Cada mês é salvo no banco (tabela break_even) — o mês novo começa em
+// branco e os anteriores ficam guardados. Salva no botão Salvar (e também ao sair do campo).
 
 import { useState, useEffect } from 'react'
 import { salvarBreakEven } from '@/app/actions/financeiro'
@@ -22,9 +23,9 @@ function toNum(s: string): number {
 // número salvo → texto editável já com milhar (vazio se 0).
 const paraTexto = (n: number) => (n && n !== 0 ? num(n) : '')
 
-type Props = { ano: number; mes: number; rnxRendimento: number; serginho: number; eduardo: number }
+type Props = { ano: number; mes: number; rnxRendimento: number; serginho: number; eduardo: number; percentual: number }
 
-export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoSalvo, eduardo: eduardoSalvo }: Props) {
+export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoSalvo, eduardo: eduardoSalvo, percentual }: Props) {
   const [serginho, setSerginho] = useState(paraTexto(serginhoSalvo))
   const [eduardo, setEduardo] = useState(paraTexto(eduardoSalvo))
   const [status, setStatus] = useState<'' | 'pendente' | 'salvando' | 'salvo' | 'erro'>('')
@@ -38,7 +39,7 @@ export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoS
 
   async function salvar() {
     setStatus('salvando')
-    const r = await salvarBreakEven(ano, mes, toNum(serginho), toNum(eduardo), rnxRendimento)
+    const r = await salvarBreakEven(ano, mes, toNum(serginho), toNum(eduardo), rnxRendimento, percentual)
     setStatus(r.ok ? 'salvo' : 'erro')
   }
 
@@ -54,8 +55,9 @@ export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoS
   }
 
   const total = toNum(serginho) + toNum(eduardo) + rnxRendimento
-  const dezPct = total * 0.10
+  const dezPct = total * percentual
   const porPessoa = dezPct / 3
+  const pctLabel = (percentual * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'
   const nomeMes = new Date(ano, mes - 1).toLocaleDateString('pt-BR', { month: 'long' })
 
   // Linha com rótulo à esquerda e campo (R$ + input) à direita, tudo na mesma linha.
@@ -96,7 +98,7 @@ export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoS
           <span className="text-xs">Total rendido</span><span className="font-semibold text-gray-800">{brl(total)}</span>
         </div>
         <div className="flex justify-between items-baseline text-gray-500">
-          <span className="text-xs">10%</span><span className="font-semibold text-gray-800">{brl(dezPct)}</span>
+          <span className="text-xs">{pctLabel}</span><span className="font-semibold text-gray-800">{brl(dezPct)}</span>
         </div>
         <div className="flex justify-between items-center bg-purple-50 rounded-md px-2.5 py-2 mt-1.5">
           <span className="text-xs font-semibold text-purple-700">Cada um (÷3)</span>

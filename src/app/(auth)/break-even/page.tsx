@@ -13,8 +13,10 @@ export default async function BreakEvenPage() {
 
   const be = await getBreakEven()
   const total = be ? be.serginho + be.eduardo + be.rnxRendimento : 0
-  const dezPct = total * 0.10
+  const percentual = be?.percentual ?? 0.50
+  const dezPct = total * percentual
   const porPessoa = dezPct / 3
+  const pctLabel = (percentual * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'
   const nomeMes = be ? new Date(be.ano, be.mes - 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) : ''
 
   return (
@@ -65,7 +67,7 @@ export default async function BreakEvenPage() {
               <span className="font-semibold text-gray-800">{brl(total)}</span>
             </div>
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-sm">10%</span>
+              <span className="text-sm">{pctLabel}</span>
               <span className="font-semibold text-gray-800">{brl(dezPct)}</span>
             </div>
             <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-3 mt-1">
