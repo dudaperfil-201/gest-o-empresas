@@ -1,22 +1,20 @@
 import Link from 'next/link'
 import { exigirRelatorios } from '@/lib/auth'
 import { getBreakEven } from '@/lib/financeiro/carregar'
+import { calcularBreakEven } from '@/lib/financeiro/breakEven'
 import AbasRelatorios from '../AbasRelatorios'
 
 const brl = (n: number) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const pct = (p: number) => (p * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'
 
-// Relatório BREAK EVEN (somente leitura): distribuição de lucros do mês corrente.
-// A edição dos valores (Serginho/Eduardo) continua no painel da barra lateral do
-// Financeiro — aqui é só consulta, para quem tem a categoria Relatórios.
+// Relatório BREAK EVEN (somente leitura): distribuição familiar do mês corrente.
+// A edição dos valores (Serginho/Eduardo/percentual) continua no painel da barra lateral
+// do Financeiro — aqui é só consulta, para quem tem a categoria Relatórios.
 export default async function BreakEvenPage() {
   await exigirRelatorios()
 
   const be = await getBreakEven()
-  const total = be ? be.serginho + be.eduardo + be.rnxRendimento : 0
-  const percentual = be?.percentual ?? 0.50
-  const dezPct = total * percentual
-  const porPessoa = dezPct / 3
-  const pctLabel = (percentual * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'
+  const c = be ? calcularBreakEven(be) : null
   const nomeMes = be ? new Date(be.ano, be.mes - 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) : ''
 
   return (
@@ -42,9 +40,9 @@ export default async function BreakEvenPage() {
         </a>
       </div>
 
-      {!be ? (
+      {!be || !c ? (
         <div className="bg-white border border-dashed border-gray-300 rounded-xl p-10 text-center">
-          <p className="text-gray-500">Ainda não há dados de rendimento para calcular o Break Even.</p>
+          <p className="text-gray-500">Ainda não há dados para calcular o Break Even.</p>
         </div>
       ) : (
         <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
@@ -58,28 +56,40 @@ export default async function BreakEvenPage() {
           </div>
           <div className="flex items-center justify-between">
             <span className="text-sm text-gray-600">RNX <span className="text-purple-500 text-xs">(auto)</span></span>
-            <span className="text-sm font-semibold text-gray-800">{brl(be.rnxRendimento)}</span>
+            <span className="text-sm font-semibold text-gray-800">{brl(be.rnx)}</span>
           </div>
 
           <div className="pt-3 mt-1 border-t border-gray-100 space-y-2">
             <div className="flex items-center justify-between text-gray-500">
               <span className="text-sm">Total rendido</span>
-              <span className="font-semibold text-gray-800">{brl(total)}</span>
+              <span className="font-semibold text-gray-800">{brl(c.total)}</span>
             </div>
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-sm">{pctLabel}</span>
-              <span className="font-semibold text-gray-800">{brl(dezPct)}</span>
+              <span className="text-sm">{pct(c.percentual)} a distribuir</span>
+              <span className="font-semibold text-gray-800">{brl(c.distribuir)}</span>
             </div>
-            <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-3 mt-1">
-              <span className="text-sm font-semibold text-purple-700">Cada um (÷3)</span>
-              <span className="text-lg font-bold text-purple-700">{brl(porPessoa)}</span>
+          </div>
+
+          <div className="pt-3 mt-1 border-t border-gray-100 space-y-2">
+            <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-3">
+              <span className="text-sm font-semibold text-purple-700">Eduardo <span className="text-purple-400 text-xs">45%</span></span>
+              <span className="text-lg font-bold text-purple-700">{brl(c.eduardo)}</span>
+            </div>
+            <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-3">
+              <span className="text-sm font-semibold text-purple-700">Sérgio Filho <span className="text-purple-400 text-xs">45%</span></span>
+              <span className="text-lg font-bold text-purple-700">{brl(c.sergioFilho)}</span>
+            </div>
+            <div className="flex items-center justify-between bg-pink-50 rounded-lg px-3 py-3">
+              <span className="text-sm font-semibold text-pink-700">Roseli <span className="text-pink-400 text-xs">10%</span></span>
+              <span className="text-lg font-bold text-pink-700">{brl(c.roseli)}</span>
             </div>
           </div>
         </div>
       )}
 
       <p className="text-xs text-gray-400 mt-4">
-        Valores do mês corrente. RNX é calculado automaticamente pela diferença dos dois últimos meses de rendimento.
+        Serginho e Eduardo digitados; RNX automático (diferença dos dois últimos meses). Distribui-se o percentual
+        do mês sobre o total: Eduardo 45%, Sérgio Filho 45%, Roseli 10%.
       </p>
     </div>
   )

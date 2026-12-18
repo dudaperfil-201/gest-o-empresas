@@ -1,13 +1,14 @@
 'use client'
 
-// Quadro BREAK EVEN: distribuição de lucros do MÊS CORRENTE. Serginho e Eduardo são
-// digitados; RNX vem automático (diferença dos 2 últimos meses). Calcula `percentual` ÷ 3.
-// O percentual é POR MÊS: mês novo nasce em 50% (regra atual); meses já salvos mantêm o seu
-// (10% nos antigos). Cada mês é salvo no banco (tabela break_even) — o mês novo começa em
-// branco e os anteriores ficam guardados. Salva no botão Salvar (e também ao sair do campo).
+// Quadro BREAK EVEN: distribuição familiar do MÊS CORRENTE. Serginho e Eduardo são
+// digitados; RNX vem automático (diferença dos 2 últimos meses). Soma os três = total;
+// distribui um PERCENTUAL editável desse total (ex.: 50%), repartido em Eduardo 45%,
+// Sérgio Filho 45% e Roseli 10%. Cada mês é salvo no banco (tabela break_even) — o mês
+// novo começa em branco. Salva no botão Salvar (e também ao sair de um campo).
 
 import { useState, useEffect } from 'react'
 import { salvarBreakEven } from '@/app/actions/financeiro'
+import { calcularBreakEven } from '@/lib/financeiro/breakEven'
 
 const brl = (n: number) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 // só o número, com milhar (o "R$" fica fixo antes do campo).
@@ -22,24 +23,29 @@ function toNum(s: string): number {
 }
 // número salvo → texto editável já com milhar (vazio se 0).
 const paraTexto = (n: number) => (n && n !== 0 ? num(n) : '')
+// percentual salvo (0,5) → texto do campo em % (ex.: "50"); e de volta.
+const pctParaTexto = (p: number) => (p * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })
+const pctToNum = (s: string) => toNum(s) / 100
 
-type Props = { ano: number; mes: number; rnxRendimento: number; serginho: number; eduardo: number; percentual: number }
+type Props = { ano: number; mes: number; rnx: number; serginho: number; eduardo: number; percentual: number }
 
-export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoSalvo, eduardo: eduardoSalvo, percentual }: Props) {
+export default function BreakEven({ ano, mes, rnx, serginho: serginhoSalvo, eduardo: eduardoSalvo, percentual: percentualSalvo }: Props) {
   const [serginho, setSerginho] = useState(paraTexto(serginhoSalvo))
   const [eduardo, setEduardo] = useState(paraTexto(eduardoSalvo))
+  const [percentual, setPercentual] = useState(pctParaTexto(percentualSalvo))
   const [status, setStatus] = useState<'' | 'pendente' | 'salvando' | 'salvo' | 'erro'>('')
 
   // Ao trocar de mês (props mudam), recarrega os valores daquele mês (em branco se novo).
   useEffect(() => {
     setSerginho(paraTexto(serginhoSalvo))
     setEduardo(paraTexto(eduardoSalvo))
+    setPercentual(pctParaTexto(percentualSalvo))
     setStatus('')
-  }, [ano, mes, serginhoSalvo, eduardoSalvo])
+  }, [ano, mes, serginhoSalvo, eduardoSalvo, percentualSalvo])
 
   async function salvar() {
     setStatus('salvando')
-    const r = await salvarBreakEven(ano, mes, toNum(serginho), toNum(eduardo), rnxRendimento, percentual)
+    const r = await salvarBreakEven(ano, mes, toNum(serginho), toNum(eduardo), rnx, pctToNum(percentual))
     setStatus(r.ok ? 'salvo' : 'erro')
   }
 
@@ -48,16 +54,14 @@ export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoS
     set(v)
     setStatus('pendente')
   }
-  // Ao sair do campo: reformata bonito (com milhar) e salva.
-  function sairCampo(valor: string, set: (v: string) => void) {
-    set(paraTexto(toNum(valor)))
+  // Ao sair do campo: reformata bonito e salva.
+  function sairCampo(valor: string, set: (v: string) => void, fmt: (n: number) => string, toN: (s: string) => number) {
+    set(fmt(toN(valor)))
     salvar()
   }
 
-  const total = toNum(serginho) + toNum(eduardo) + rnxRendimento
-  const dezPct = total * percentual
-  const porPessoa = dezPct / 3
-  const pctLabel = (percentual * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'
+  const c = calcularBreakEven({ serginho: toNum(serginho), eduardo: toNum(eduardo), rnx, percentual: pctToNum(percentual) })
+  const pctLabel = pctParaTexto(pctToNum(percentual))
   const nomeMes = new Date(ano, mes - 1).toLocaleDateString('pt-BR', { month: 'long' })
 
   // Linha com rótulo à esquerda e campo (R$ + input) à direita, tudo na mesma linha.
@@ -69,11 +73,20 @@ export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoS
         <input
           type="text" inputMode="decimal" value={valor}
           onChange={e => editar(set, e.target.value)}
-          onBlur={() => sairCampo(valor, set)}
+          onBlur={() => sairCampo(valor, set, paraTexto, toNum)}
           placeholder="0,00"
           className="w-full min-w-0 text-sm text-right text-gray-800 bg-transparent outline-none"
         />
       </div>
+    </div>
+  )
+
+  const pessoa = (nome: string, pct: string, valor: number, tom: 'roxo' | 'rosa') => (
+    <div className={`flex items-center justify-between rounded-md px-2.5 py-2 ${tom === 'roxo' ? 'bg-purple-50' : 'bg-pink-50'}`}>
+      <span className={`text-xs font-semibold ${tom === 'roxo' ? 'text-purple-700' : 'text-pink-700'}`}>
+        {nome} <span className={tom === 'roxo' ? 'text-purple-400' : 'text-pink-400'}>{pct}</span>
+      </span>
+      <span className={`text-sm font-bold ${tom === 'roxo' ? 'text-purple-700' : 'text-pink-700'}`}>{brl(valor)}</span>
     </div>
   )
 
@@ -88,22 +101,37 @@ export default function BreakEven({ ano, mes, rnxRendimento, serginho: serginhoS
           <label className="text-xs text-gray-600 shrink-0">RNX <span className="text-purple-500">(auto)</span></label>
           <div className="flex items-center gap-1 flex-1 min-w-0 bg-gray-50 border border-gray-200 rounded px-2 py-1">
             <span className="text-xs text-gray-400 shrink-0">R$</span>
-            <span className="w-full text-sm text-right font-semibold text-gray-700 truncate">{num(rnxRendimento)}</span>
+            <span className="w-full text-sm text-right font-semibold text-gray-700 truncate">{num(rnx)}</span>
           </div>
         </div>
       </div>
 
       <div className="mt-3 pt-3 border-t border-gray-100 space-y-1.5 text-sm">
         <div className="flex justify-between items-baseline text-gray-500">
-          <span className="text-xs">Total rendido</span><span className="font-semibold text-gray-800">{brl(total)}</span>
+          <span className="text-xs">Total rendido</span><span className="font-semibold text-gray-800">{brl(c.total)}</span>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-xs text-gray-600 shrink-0">% a distribuir</label>
+          <div className="flex items-center gap-1 w-24 border border-gray-300 rounded px-2 py-1 focus-within:ring-2 focus-within:ring-purple-200 focus-within:border-purple-300">
+            <input
+              type="text" inputMode="decimal" value={percentual}
+              onChange={e => editar(setPercentual, e.target.value)}
+              onBlur={() => sairCampo(percentual, setPercentual, pctParaTexto, pctToNum)}
+              placeholder="50"
+              className="w-full min-w-0 text-sm text-right text-gray-800 bg-transparent outline-none"
+            />
+            <span className="text-xs text-gray-400 shrink-0">%</span>
+          </div>
         </div>
         <div className="flex justify-between items-baseline text-gray-500">
-          <span className="text-xs">{pctLabel}</span><span className="font-semibold text-gray-800">{brl(dezPct)}</span>
+          <span className="text-xs">{pctLabel}% a distribuir</span><span className="font-semibold text-gray-800">{brl(c.distribuir)}</span>
         </div>
-        <div className="flex justify-between items-center bg-purple-50 rounded-md px-2.5 py-2 mt-1.5">
-          <span className="text-xs font-semibold text-purple-700">Cada um (÷3)</span>
-          <span className="text-base font-bold text-purple-700">{brl(porPessoa)}</span>
-        </div>
+      </div>
+
+      <div className="mt-3 space-y-1.5">
+        {pessoa('Eduardo', '45%', c.eduardo, 'roxo')}
+        {pessoa('Sérgio Filho', '45%', c.sergioFilho, 'roxo')}
+        {pessoa('Roseli', '10%', c.roseli, 'rosa')}
       </div>
 
       <button

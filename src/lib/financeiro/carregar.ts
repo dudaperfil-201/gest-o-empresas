@@ -17,11 +17,13 @@ const NOMES_MES: [string, string][] = [
 type Row = { carteira_slug: string; banco: string; investimento: string; ano: number; mes: number; valor: number; valor_moeda: number | null; variacao_pct?: number | null; tributavel?: boolean | null }
 
 // Dados do Break Even do MÊS CORRENTE (o último mês com dados no Financeiro):
-//  - mês/ano;  - rnxRendimento (auto: diferença dos 2 últimos meses da RNX);
-//  - serginho/eduardo já salvos daquele mês (ou 0/vazio se for mês novo).
+//  - mês/ano;  - rnx (auto: diferença dos 2 últimos meses da RNX);
+//  - serginho/eduardo já salvos daquele mês (ou 0/vazio se for mês novo);
+//  - percentual a distribuir daquele mês (0,5 por padrão). Ver cálculo em ./breakEven.
 // Cada mês tem seu registro na tabela break_even → o mês novo começa em branco e os
 // anteriores ficam guardados.
-export type BreakEvenMes = { ano: number; mes: number; rnxRendimento: number; serginho: number; eduardo: number; percentual: number }
+export type { BreakEvenMes } from './breakEven'
+import { type BreakEvenMes, BREAK_EVEN_PERCENTUAL_PADRAO } from './breakEven'
 
 export async function getBreakEven(): Promise<BreakEvenMes | null> {
   try {
@@ -40,14 +42,14 @@ export async function getBreakEven(): Promise<BreakEvenMes | null> {
     }
     const chaves = [...porMes.keys()].sort((a, b) => a - b)
     const ult = porMes.get(chaves[chaves.length - 1])!
-    const rnxRendimento = chaves.length >= 2 ? ult.total - porMes.get(chaves[chaves.length - 2])!.total : 0
+    const rnx = chaves.length >= 2 ? ult.total - porMes.get(chaves[chaves.length - 2])!.total : 0
 
     // Valores salvos do Break Even daquele mês (try próprio: se a tabela ainda não existir,
-    // o quadro segue funcionando com Serginho/Eduardo em branco).
+    // o quadro segue funcionando com Serginho/Eduardo em branco e o percentual padrão).
     // percentual: regra de distribuição DAQUELE mês. Mês sem registro (novo) nasce em 50%
-    // (a regra atual); meses já salvos trazem o seu percentual (10% nos antigos). Se a
-    // coluna ainda não existir (migração 026 não rodada), relê sem ela e assume 10%.
-    let serginho = 0, eduardo = 0, percentual = 0.50
+    // (BREAK_EVEN_PERCENTUAL_PADRAO); meses já salvos trazem o seu (10% nos antigos). Se a
+    // coluna percentual ainda não existir (migração não rodada), relê sem ela e assume 10%.
+    let serginho = 0, eduardo = 0, percentual = BREAK_EVEN_PERCENTUAL_PADRAO
     try {
       const r1 = await supabase
         .from('break_even')
@@ -71,7 +73,7 @@ export async function getBreakEven(): Promise<BreakEvenMes | null> {
       }
     } catch { /* tabela ainda não criada */ }
 
-    return { ano: ult.ano, mes: ult.mes, rnxRendimento, serginho, eduardo, percentual }
+    return { ano: ult.ano, mes: ult.mes, serginho, eduardo, rnx, percentual }
   } catch {
     return null
   }

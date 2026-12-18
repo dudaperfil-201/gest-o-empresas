@@ -146,7 +146,7 @@ export async function salvarBreakEven(
   const linha = { ano, mes, serginho, eduardo, rnx, percentual, atualizado_em: new Date().toISOString() }
   const { error } = await supabase.from('break_even').upsert(linha, { onConflict: 'ano,mes' })
   if (error) {
-    // Coluna percentual ainda não existe (migração 026 não rodada) → salva sem ela.
+    // Coluna percentual ainda não existe (migração não rodada) → salva sem ela.
     if (/percentual/i.test(error.message)) {
       const { percentual: _p, ...semPct } = linha
       const { error: e2 } = await supabase.from('break_even').upsert(semPct, { onConflict: 'ano,mes' })
