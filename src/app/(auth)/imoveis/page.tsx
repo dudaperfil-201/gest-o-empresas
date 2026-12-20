@@ -19,12 +19,20 @@ const CARDS = [
     desc: 'Imóveis próprios da família (não locados), reunidos num só lugar.',
     cor: 'emerald',
   },
+  {
+    href: '/imoveis/obras',
+    emoji: '🏗️',
+    titulo: 'OBRAS',
+    desc: 'Projetos de construção: custos, projetos e anexos de cada obra.',
+    cor: 'amber',
+  },
 ] as const
 
 // Classes literais (Tailwind não gera classes montadas dinamicamente).
 const CORES: Record<string, { borda: string; texto: string; bg: string; bgHover: string }> = {
   blue: { borda: 'hover:border-blue-400', texto: 'text-blue-700', bg: 'bg-blue-50', bgHover: 'group-hover:bg-blue-100' },
   emerald: { borda: 'hover:border-emerald-400', texto: 'text-emerald-700', bg: 'bg-emerald-50', bgHover: 'group-hover:bg-emerald-100' },
+  amber: { borda: 'hover:border-amber-400', texto: 'text-amber-700', bg: 'bg-amber-50', bgHover: 'group-hover:bg-amber-100' },
 }
 
 export default async function ImoveisHubPage() {
@@ -44,7 +52,7 @@ export default async function ImoveisHubPage() {
         <p className="text-sm text-gray-500 mt-1">Escolha o que deseja ver.</p>
       </div>
 
-      <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6">
         {CARDS.map(c => {
           const cor = CORES[c.cor]
           return (
