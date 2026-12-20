@@ -9,6 +9,7 @@
 import { useState, useEffect } from 'react'
 import { salvarBreakEven } from '@/app/actions/financeiro'
 import { calcularBreakEven } from '@/lib/financeiro/breakEven'
+import BotaoPdfBreakEven from './BotaoPdfBreakEven'
 
 const brl = (n: number) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 // só o número, com milhar (o "R$" fica fixo antes do campo).
@@ -34,7 +35,6 @@ export default function BreakEven({ ano, mes, rnx, serginho: serginhoSalvo, edua
   const [eduardo, setEduardo] = useState(paraTexto(eduardoSalvo))
   const [percentual, setPercentual] = useState(pctParaTexto(percentualSalvo))
   const [status, setStatus] = useState<'' | 'pendente' | 'salvando' | 'salvo' | 'erro'>('')
-  const [gerandoPdf, setGerandoPdf] = useState(false)
 
   // Ao trocar de mês (props mudam), recarrega os valores daquele mês (em branco se novo).
   useEffect(() => {
@@ -90,86 +90,6 @@ export default function BreakEven({ ano, mes, rnx, serginho: serginhoSalvo, edua
       <span className={`text-sm font-bold ${tom === 'roxo' ? 'text-purple-700' : 'text-pink-700'}`}>{brl(valor)}</span>
     </div>
   )
-
-  // Gera um PDF com a MESMA cara do card (roxo/rosa), com os valores atuais da tela.
-  async function gerarPdf() {
-    setGerandoPdf(true)
-    try {
-      const { jsPDF } = await import('jspdf')
-      const doc = new jsPDF({ unit: 'pt', format: 'a4' })
-      const larg = doc.internal.pageSize.getWidth()
-      const ROXO: [number, number, number] = [109, 40, 217]
-      const ROXO_BG: [number, number, number] = [245, 243, 255]
-      const ROSA: [number, number, number] = [190, 24, 93]
-      const ROSA_BG: [number, number, number] = [253, 242, 248]
-      const CINZA: [number, number, number] = [107, 114, 128]
-      const ESCURO: [number, number, number] = [31, 41, 55]
-
-      const cardW = 380
-      const x0 = (larg - cardW) / 2
-      const xL = x0 + 18, xR = x0 + cardW - 18
-      let y = 70
-
-      // Cabeçalho roxo
-      doc.setFillColor(...ROXO); doc.roundedRect(x0, y, cardW, 54, 6, 6, 'F')
-      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(16)
-      doc.text('Break Even', xL, y + 24)
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10)
-      doc.text('Distribuição familiar', xL, y + 40)
-      doc.setFontSize(10); doc.setTextColor(237, 233, 254)
-      doc.text(`${nomeMes}/${ano}`.replace(/^./, s => s.toUpperCase()), xR, y + 40, { align: 'right' })
-      y += 54
-
-      // Moldura do corpo
-      const corpoTop = y
-      const linha = (label: string, valor: string, opt: { bold?: boolean; cinza?: boolean } = {}) => {
-        y += 22
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...CINZA)
-        doc.text(label, xL, y)
-        doc.setFont('helvetica', opt.bold ? 'bold' : 'normal')
-        doc.setTextColor(...(opt.cinza ? CINZA : ESCURO))
-        doc.text(valor, xR, y, { align: 'right' })
-      }
-      const divisoria = () => { y += 12; doc.setDrawColor(229, 231, 235); doc.setLineWidth(0.6); doc.line(xL, y, xR, y) }
-
-      y += 6
-      linha('Itaú Serginho', brl(toNum(serginho)))
-      linha('Itaú Eduardo', brl(toNum(eduardo)))
-      linha('RNX (auto)', brl(rnx))
-      divisoria()
-      linha('Total rendido', brl(c.total), { bold: true })
-      linha('% a distribuir', `${pctLabel}%`)
-      linha(`${pctLabel}% a distribuir`, brl(c.distribuir), { bold: true })
-      y += 16
-
-      // Caixas das 3 pessoas
-      const caixa = (nome: string, pct: string, valor: number, cor: [number, number, number], bg: [number, number, number]) => {
-        const h = 30
-        doc.setFillColor(...bg); doc.roundedRect(x0, y, cardW, h, 5, 5, 'F')
-        doc.setTextColor(...cor); doc.setFont('helvetica', 'bold'); doc.setFontSize(10)
-        doc.text(`${nome}  ${pct}`, xL, y + 19)
-        doc.setFontSize(11); doc.text(brl(valor), xR, y + 19, { align: 'right' })
-        y += h + 8
-      }
-      caixa('Eduardo', '45%', c.eduardo, ROXO, ROXO_BG)
-      caixa('Sérgio Filho', '45%', c.sergioFilho, ROXO, ROXO_BG)
-      caixa('Roseli', '10%', c.roseli, ROSA, ROSA_BG)
-
-      // Borda do corpo
-      doc.setDrawColor(226, 232, 240); doc.setLineWidth(1)
-      doc.roundedRect(x0, corpoTop, cardW, y - corpoTop - 2, 6, 6, 'S')
-
-      // Rodapé
-      const agora = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...CINZA)
-      doc.text('Gestão de Empresas — Break Even', x0, y + 16)
-      doc.text(`Gerado em ${agora}`, xR, y + 16, { align: 'right' })
-
-      doc.save(`break-even-${String(mes).padStart(2, '0')}-${ano}.pdf`)
-    } finally {
-      setGerandoPdf(false)
-    }
-  }
 
   return (
     <>
@@ -232,13 +152,13 @@ export default function BreakEven({ ano, mes, rnx, serginho: serginhoSalvo, edua
       </p>
 
       {/* Exportar o mês atual em PDF (mesma cara do card) — enviar à família */}
-      <button
-        onClick={gerarPdf}
-        disabled={gerandoPdf}
+      <BotaoPdfBreakEven
+        ano={ano} mes={mes}
+        serginho={toNum(serginho)} eduardo={toNum(eduardo)} rnx={rnx}
+        total={c.total} percentual={pctToNum(percentual)} distribuir={c.distribuir}
+        pEduardo={c.eduardo} pSergioFilho={c.sergioFilho} pRoseli={c.roseli}
         className="mt-1 flex items-center justify-center gap-1 w-full px-3 py-2 rounded-md text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors disabled:opacity-60"
-      >
-        {gerandoPdf ? 'Gerando…' : '📄 Exportar PDF'}
-      </button>
+      />
 
       {/* Exportar histórico (todos os meses) para Excel — enviar à contabilidade */}
       <a

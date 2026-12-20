@@ -3,6 +3,7 @@ import { exigirRelatorios } from '@/lib/auth'
 import { getBreakEven } from '@/lib/financeiro/carregar'
 import { calcularBreakEven } from '@/lib/financeiro/breakEven'
 import AbasRelatorios from '../AbasRelatorios'
+import BotaoPdfBreakEven from '../BotaoPdfBreakEven'
 
 const brl = (n: number) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const pct = (p: number) => (p * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'
@@ -32,12 +33,22 @@ export default async function BreakEvenPage() {
           <h2 className="text-xl font-semibold text-gray-900">💸 Break Even</h2>
           <p className="text-sm text-gray-500 capitalize mt-0.5">{nomeMes || 'Sem dados ainda'}</p>
         </div>
-        <a
-          href="/api/break-even/export"
-          className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
-        >
-          📥 Exportar Excel
-        </a>
+        <div className="flex items-center gap-2 flex-wrap">
+          {be && c && (
+            <BotaoPdfBreakEven
+              ano={be.ano} mes={be.mes}
+              serginho={be.serginho} eduardo={be.eduardo} rnx={be.rnx}
+              total={c.total} percentual={c.percentual} distribuir={c.distribuir}
+              pEduardo={c.eduardo} pSergioFilho={c.sergioFilho} pRoseli={c.roseli}
+            />
+          )}
+          <a
+            href="/api/break-even/export"
+            className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+          >
+            📥 Exportar Excel
+          </a>
+        </div>
       </div>
 
       {!be || !c ? (
