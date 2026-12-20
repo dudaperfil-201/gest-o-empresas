@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { saldoCarteira, saldoCarteiraUsd, brl, fmtMoeda, contaTemMes, contaRelevanteNoMes, carteiraParcial, carteiraTemMes, type Carteira } from '@/lib/financeiro/dados'
 import { carregarFinanceiro, proximoMes } from '@/lib/financeiro/carregar'
 import { exigirFinanceiro } from '@/lib/auth'
+import { fetchPtax, cotacaoDaMoeda } from '@/lib/ptax'
 
 export default async function FinanceiroPage({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   await exigirFinanceiro()
@@ -20,6 +21,28 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
 
   const mesAnterior = i > 0 ? i : null
   const mesProximo = i < ultimoNavegavel ? i + 2 : null
+
+  // Carteira internacional "ao vivo": recalcula o R$ do MÊS ATUAL (o mais recente com
+  // dados) pelo câmbio de HOJE (PTAX do Banco Central — mesma fonte do painel INDICADORES).
+  // O saldo em moeda (US$) só muda quando chega extrato novo; aqui só o câmbio é do dia, então
+  // ao abrir o Financeiro a carteira internacional já aparece marcada ao dólar atual.
+  // Meses anteriores mantêm o câmbio histórico de fechamento (não reescreve o histórico).
+  const ptax = await fetchPtax()
+  if (ptax.usd != null && ultimoReal >= 0) {
+    for (const c of carteiras) {
+      if (c.tipo !== 'internacional') continue
+      for (const ct of c.contas) for (const inv of ct.investimentos) {
+        const emMoeda = inv.valoresMoeda?.[ultimoReal]
+        const cot = cotacaoDaMoeda(inv.moeda, ptax)
+        if (emMoeda != null && cot != null) {
+          inv.valores[ultimoReal] = Math.round(emMoeda * cot * 100) / 100
+        }
+      }
+    }
+  }
+  // Mostra "Câmbio de hoje" só quando se está vendo o mês atual (que foi marcado ao vivo).
+  const cambioAoVivo = i === ultimoReal && ptax.usd != null
+  const dataCambio = ptax.data ? `${ptax.data.slice(8, 10)}/${ptax.data.slice(5, 7)}` : null
 
   // Último mês COM DADO da carteira (para ordenar por grandeza real mesmo com o mês
   // atual ainda pendente).
@@ -212,7 +235,7 @@ export default async function FinanceiroPage({ searchParams }: { searchParams: P
         <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">🌎 Internacional</h3>
         {(cambioDolar || cambioEuro) && (
           <span className="text-xs font-medium text-gray-600 bg-gray-100 rounded-full px-3 py-1">
-            💵 Câmbio do mês:
+            💵 {cambioAoVivo ? `Câmbio de hoje${dataCambio ? ` (${dataCambio})` : ''}` : 'Câmbio do mês'}:
             {cambioDolar && <> US$&nbsp;1&nbsp;=&nbsp;R$&nbsp;{fmtCambio(cambioDolar)}</>}
             {cambioDolar && cambioEuro && <span className="text-gray-300"> · </span>}
             {cambioEuro && <> €&nbsp;1&nbsp;=&nbsp;R$&nbsp;{fmtCambio(cambioEuro)}</>}
