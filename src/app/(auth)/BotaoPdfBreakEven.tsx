@@ -3,8 +3,8 @@
 import { useState } from 'react'
 
 // Gera e baixa, em 1 clique, o PDF do Break Even do mês com a MESMA cara do card
-// (cabeçalho roxo, Itaú Serginho/Eduardo, RNX, total, % a distribuir e as 3 caixas
-// Eduardo/Sérgio Filho/Roseli). jsPDF importado dinamicamente só ao clicar.
+// (cabeçalho roxo, Itaú Serginho/Eduardo, RNX, total, % a distribuir e as 2 caixas
+// Eduardo/Sérgio Filho). jsPDF importado dinamicamente só ao clicar.
 
 const brl = (n: number) => 'R$ ' + (n ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -19,7 +19,6 @@ type Props = {
   distribuir: number
   pEduardo: number
   pSergioFilho: number
-  pRoseli: number
   className?: string
 }
 
@@ -34,8 +33,6 @@ export default function BotaoPdfBreakEven(p: Props) {
       const larg = doc.internal.pageSize.getWidth()
       const ROXO: [number, number, number] = [109, 40, 217]
       const ROXO_BG: [number, number, number] = [245, 243, 255]
-      const ROSA: [number, number, number] = [190, 24, 93]
-      const ROSA_BG: [number, number, number] = [253, 242, 248]
       const CINZA: [number, number, number] = [107, 114, 128]
       const ESCURO: [number, number, number] = [31, 41, 55]
 
@@ -85,9 +82,8 @@ export default function BotaoPdfBreakEven(p: Props) {
         doc.setFontSize(11); doc.text(brl(valor), xR, y + 19, { align: 'right' })
         y += h + 8
       }
-      caixa('Eduardo', '45%', p.pEduardo, ROXO, ROXO_BG)
-      caixa('Sérgio Filho', '45%', p.pSergioFilho, ROXO, ROXO_BG)
-      caixa('Roseli', '10%', p.pRoseli, ROSA, ROSA_BG)
+      caixa('Eduardo', '50%', p.pEduardo, ROXO, ROXO_BG)
+      caixa('Sérgio Filho', '50%', p.pSergioFilho, ROXO, ROXO_BG)
 
       doc.setDrawColor(226, 232, 240); doc.setLineWidth(1)
       doc.roundedRect(x0, corpoTop, cardW, y - corpoTop - 2, 6, 6, 'S')
