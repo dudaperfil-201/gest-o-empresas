@@ -39,7 +39,7 @@ export default async function BreakEvenPage() {
               ano={be.ano} mes={be.mes}
               serginho={be.serginho} eduardo={be.eduardo} rnx={be.rnx}
               total={c.total} percentual={c.percentual} distribuir={c.distribuir}
-              pEduardo={c.eduardo} pSergioFilho={c.sergioFilho} pRoseli={c.roseli}
+              pEduardo={c.eduardo} pSergioFilho={c.sergioFilho}
             />
           )}
           <a
@@ -83,16 +83,12 @@ export default async function BreakEvenPage() {
 
           <div className="pt-3 mt-1 border-t border-gray-100 space-y-2">
             <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-3">
-              <span className="text-sm font-semibold text-purple-700">Eduardo <span className="text-purple-400 text-xs">45%</span></span>
+              <span className="text-sm font-semibold text-purple-700">Eduardo <span className="text-purple-400 text-xs">50%</span></span>
               <span className="text-lg font-bold text-purple-700">{brl(c.eduardo)}</span>
             </div>
             <div className="flex items-center justify-between bg-purple-50 rounded-lg px-3 py-3">
-              <span className="text-sm font-semibold text-purple-700">Sérgio Filho <span className="text-purple-400 text-xs">45%</span></span>
+              <span className="text-sm font-semibold text-purple-700">Sérgio Filho <span className="text-purple-400 text-xs">50%</span></span>
               <span className="text-lg font-bold text-purple-700">{brl(c.sergioFilho)}</span>
-            </div>
-            <div className="flex items-center justify-between bg-pink-50 rounded-lg px-3 py-3">
-              <span className="text-sm font-semibold text-pink-700">Roseli <span className="text-pink-400 text-xs">10%</span></span>
-              <span className="text-lg font-bold text-pink-700">{brl(c.roseli)}</span>
             </div>
           </div>
         </div>
@@ -100,7 +96,7 @@ export default async function BreakEvenPage() {
 
       <p className="text-xs text-gray-400 mt-4">
         Serginho e Eduardo digitados; RNX automático (diferença dos dois últimos meses). Distribui-se o percentual
-        do mês sobre o total: Eduardo 45%, Sérgio Filho 45%, Roseli 10%.
+        do mês sobre o total, em partes iguais: Eduardo 50%, Sérgio Filho 50%.
       </p>
     </div>
   )

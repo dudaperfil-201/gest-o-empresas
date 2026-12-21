@@ -4,8 +4,8 @@ import { getSessao } from '@/lib/auth'
 import { calcularBreakEven, BREAK_EVEN_PERCENTUAL_PADRAO } from '@/lib/financeiro/breakEven'
 
 // Exporta o BREAK EVEN (todos os meses salvos) como planilha — tabela HTML com MIME de
-// Excel. Total = Itaú Serginho + Itaú Eduardo + RNX; distribui o percentual do mês
-// (Eduardo 45%, Sérgio Filho 45%, Roseli 10%). Para quem tem a categoria Relatórios.
+// Excel. Total = Itaú Serginho + Itaú Eduardo + RNX; distribui o percentual do mês em
+// partes iguais (Eduardo 50%, Sérgio Filho 50%). Para quem tem a categoria Relatórios.
 export async function GET(_request: NextRequest) {
   const sessao = await getSessao()
   if (!sessao) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
@@ -37,7 +37,7 @@ export async function GET(_request: NextRequest) {
   const nomeMes = (ano: number, mes: number) => new Date(ano, mes - 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
 
   // Totais das colunas.
-  let tSer = 0, tEdu = 0, tRnx = 0, tTotal = 0, tDistrib = 0, tpEdu = 0, tpSer = 0, tpRos = 0
+  let tSer = 0, tEdu = 0, tRnx = 0, tTotal = 0, tDistrib = 0, tpEdu = 0, tpSer = 0
   let corpo = ''
   for (const r of rows ?? []) {
     const be = {
@@ -49,7 +49,7 @@ export async function GET(_request: NextRequest) {
     }
     const c = calcularBreakEven(be)
     tSer += be.serginho; tEdu += be.eduardo; tRnx += be.rnx; tTotal += c.total; tDistrib += c.distribuir
-    tpEdu += c.eduardo; tpSer += c.sergioFilho; tpRos += c.roseli
+    tpEdu += c.eduardo; tpSer += c.sergioFilho
     corpo += `<tr>
       <td style="text-transform:capitalize">${esc(nomeMes(r.ano, r.mes))}</td>
       <td>${brl(be.serginho)}</td>
@@ -59,26 +59,25 @@ export async function GET(_request: NextRequest) {
       <td style="text-align:center">${pctTxt(c.percentual)}</td>
       <td>${brl(c.distribuir)}</td>
       <td style="color:#6d28d9;font-weight:bold">${brl(c.eduardo)}</td>
-      <td style="color:#6d28d9;font-weight:bold">${brl(c.sergioFilho)}</td>
-      <td style="color:#be185d;font-weight:bold">${brl(c.roseli)}</td></tr>`
+      <td style="color:#6d28d9;font-weight:bold">${brl(c.sergioFilho)}</td></tr>`
   }
 
   const html = `<html><head><meta charset="utf-8"></head><body>
     <h2>Break Even — distribuição familiar por mês</h2>
     <p style="font-family:Arial,sans-serif;font-size:11px;color:#555">
-      Total = Itaú Serginho + Itaú Eduardo + RNX. Distribui-se o percentual do mês sobre o total:
-      Eduardo 45%, Sérgio Filho 45%, Roseli 10%.
+      Total = Itaú Serginho + Itaú Eduardo + RNX. Distribui-se o percentual do mês sobre o total,
+      em partes iguais: Eduardo 50%, Sérgio Filho 50%.
     </p>
     <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px">
       <tr style="background:#ede9fe;font-weight:bold">
         <td>Mês</td><td>Itaú Serginho</td><td>Itaú Eduardo</td><td>RNX</td><td>Total</td><td>%</td><td>A distribuir</td>
-        <td>Eduardo (45%)</td><td>Sérgio Filho (45%)</td><td>Roseli (10%)</td>
+        <td>Eduardo (50%)</td><td>Sérgio Filho (50%)</td>
       </tr>
-      ${corpo || '<tr><td colspan="10" style="text-align:center;color:#999">Nenhum mês salvo ainda.</td></tr>'}
+      ${corpo || '<tr><td colspan="9" style="text-align:center;color:#999">Nenhum mês salvo ainda.</td></tr>'}
       <tr style="background:#f9fafb;font-weight:bold;border-top:2px solid #999">
         <td>TOTAL</td>
         <td>${brl(tSer)}</td><td>${brl(tEdu)}</td><td>${brl(tRnx)}</td><td>${brl(tTotal)}</td><td></td><td>${brl(tDistrib)}</td>
-        <td style="color:#6d28d9">${brl(tpEdu)}</td><td style="color:#6d28d9">${brl(tpSer)}</td><td style="color:#be185d">${brl(tpRos)}</td>
+        <td style="color:#6d28d9">${brl(tpEdu)}</td><td style="color:#6d28d9">${brl(tpSer)}</td>
       </tr>
     </table>
   </body></html>`

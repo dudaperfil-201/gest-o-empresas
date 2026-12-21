@@ -2,8 +2,8 @@
 
 // Quadro BREAK EVEN: distribuição familiar do MÊS CORRENTE. Serginho e Eduardo são
 // digitados; RNX vem automático (diferença dos 2 últimos meses). Soma os três = total;
-// distribui um PERCENTUAL editável desse total (ex.: 50%), repartido em Eduardo 45%,
-// Sérgio Filho 45% e Roseli 10%. Cada mês é salvo no banco (tabela break_even) — o mês
+// distribui um PERCENTUAL editável desse total (ex.: 50%), repartido em partes iguais:
+// Eduardo 50% e Sérgio Filho 50%. Cada mês é salvo no banco (tabela break_even) — o mês
 // novo começa em branco. Salva no botão Salvar (e também ao sair de um campo).
 
 import { useState, useEffect } from 'react'
@@ -130,9 +130,8 @@ export default function BreakEven({ ano, mes, rnx, serginho: serginhoSalvo, edua
       </div>
 
       <div className="mt-3 space-y-1.5">
-        {pessoa('Eduardo', '45%', c.eduardo, 'roxo')}
-        {pessoa('Sérgio Filho', '45%', c.sergioFilho, 'roxo')}
-        {pessoa('Roseli', '10%', c.roseli, 'rosa')}
+        {pessoa('Eduardo', '50%', c.eduardo, 'roxo')}
+        {pessoa('Sérgio Filho', '50%', c.sergioFilho, 'roxo')}
       </div>
 
       <button
@@ -156,7 +155,7 @@ export default function BreakEven({ ano, mes, rnx, serginho: serginhoSalvo, edua
         ano={ano} mes={mes}
         serginho={toNum(serginho)} eduardo={toNum(eduardo)} rnx={rnx}
         total={c.total} percentual={pctToNum(percentual)} distribuir={c.distribuir}
-        pEduardo={c.eduardo} pSergioFilho={c.sergioFilho} pRoseli={c.roseli}
+        pEduardo={c.eduardo} pSergioFilho={c.sergioFilho}
         className="mt-1 flex items-center justify-center gap-1 w-full px-3 py-2 rounded-md text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors disabled:opacity-60"
       />
 
