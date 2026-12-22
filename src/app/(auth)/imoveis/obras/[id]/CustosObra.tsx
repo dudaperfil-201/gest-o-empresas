@@ -19,6 +19,9 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
   const total = custos.reduce((s, c) => s + (Number(c.valor) || 0), 0)
   const pago = custos.filter(c => c.pago).reduce((s, c) => s + (Number(c.valor) || 0), 0)
   const pendente = total - pago
+  const saldo = orcamento != null ? orcamento - total : null
+  const pct = orcamento && orcamento > 0 ? Math.min(100, (total / orcamento) * 100) : null
+  const estourou = orcamento != null && total > orcamento
 
   // Totais por categoria (maior primeiro).
   const porCat = new Map<string, number>()
@@ -59,12 +62,37 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
         </button>
       </div>
 
-      {/* Resumo */}
-      <div className="grid grid-cols-3 gap-3 mb-4">
+      {/* Resumo: orçamento / gasto / saldo + pago / a pagar */}
+      <div className="grid grid-cols-3 gap-3 mb-3">
         <div className="rounded-lg bg-gray-50 p-3 text-center">
-          <p className="text-[11px] text-gray-500">Total</p>
+          <p className="text-[11px] text-gray-500">Orçamento</p>
+          <p className="text-sm font-bold text-gray-900">{orcamento != null ? brlObra(orcamento) : '—'}</p>
+        </div>
+        <div className="rounded-lg bg-gray-50 p-3 text-center">
+          <p className="text-[11px] text-gray-500">Total gasto</p>
           <p className="text-sm font-bold text-gray-900">{brlObra(total)}</p>
         </div>
+        <div className={`rounded-lg p-3 text-center ${saldo != null && saldo < 0 ? 'bg-red-50' : 'bg-emerald-50'}`}>
+          <p className={`text-[11px] ${saldo != null && saldo < 0 ? 'text-red-600' : 'text-emerald-700'}`}>Saldo</p>
+          <p className={`text-sm font-bold ${saldo != null && saldo < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{saldo != null ? brlObra(saldo) : '—'}</p>
+        </div>
+      </div>
+
+      {/* Barra do orçamento */}
+      {pct != null && (
+        <div className="mb-3">
+          <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+            <div className={`h-full rounded-full ${estourou ? 'bg-red-500' : 'bg-amber-500'}`} style={{ width: `${pct}%` }} />
+          </div>
+          <p className="text-[11px] text-gray-500 mt-1">
+            {pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% do orçamento
+            {estourou && <span className="text-red-600 font-semibold"> · estourou o orçamento</span>}
+          </p>
+        </div>
+      )}
+
+      {/* Pago × a pagar */}
+      <div className="grid grid-cols-2 gap-3 mb-4">
         <div className="rounded-lg bg-emerald-50 p-3 text-center">
           <p className="text-[11px] text-emerald-700">Pago</p>
           <p className="text-sm font-bold text-emerald-700">{brlObra(pago)}</p>

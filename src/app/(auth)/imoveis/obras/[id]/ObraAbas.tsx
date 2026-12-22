@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { Obra, ObraCusto } from '@/lib/obras'
+import { STATUS_OBRA, type Obra, type ObraCusto } from '@/lib/obras'
 import type { DocObra } from '@/app/actions/obras-docs'
 import CustosObra from './CustosObra'
 import AnexosObra from './AnexosObra'
@@ -76,6 +76,8 @@ export default function ObraAbas({
           <div className="bg-white border border-gray-200 rounded-xl p-5">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">📝 Observações</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              <div className="flex justify-between gap-3"><span className="text-gray-500">Status</span><span className="text-gray-900 text-right">{(STATUS_OBRA[obra.status] ?? STATUS_OBRA.planejamento).label}</span></div>
+              <div className="flex justify-between gap-3"><span className="text-gray-500">Unidades</span><span className="text-gray-900 text-right">{obra.num_unidades != null ? obra.num_unidades : '—'}{obra.tipo_unidade ? ` · ${obra.tipo_unidade}` : ''}</span></div>
               <div className="flex justify-between gap-3"><span className="text-gray-500">Endereço</span><span className="text-gray-900 text-right">{obra.endereco || '—'}</span></div>
               <div className="flex justify-between gap-3"><span className="text-gray-500">Proprietário</span><span className="text-gray-900 text-right">{obra.proprietario || '—'}</span></div>
               <div className="flex justify-between gap-3"><span className="text-gray-500">Início</span><span className="text-gray-900">{fmtData(obra.data_inicio)}</span></div>
