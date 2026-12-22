@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { salvarCusto, removerCusto } from '@/app/actions/obras'
 import { CATEGORIAS_CUSTO, brlObra, type ObraCusto } from '@/lib/obras'
@@ -10,9 +10,14 @@ const fmtData = (iso: string | null) => {
   try { return new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') } catch { return iso }
 }
 
+type Rascunho = { descricao: string; categoria: string; fornecedor: string; data: string; valor: string; pago: boolean }
+const VAZIO: Rascunho = { descricao: '', categoria: '', fornecedor: '', data: '', valor: '', pago: false }
+
 export default function CustosObra({ obraId, custos, orcamento }: { obraId: string; custos: ObraCusto[]; orcamento: number | null }) {
   const router = useRouter()
-  const [editando, setEditando] = useState<ObraCusto | 'novo' | null>(null)
+  const [editId, setEditId] = useState<string | null>(null)   // linha existente em edição
+  const [novo, setNovo] = useState(false)                     // linha nova em edição
+  const [d, setD] = useState<Rascunho>(VAZIO)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -31,13 +36,33 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
   }
   const categorias = [...porCat.entries()].sort((a, b) => b[1] - a[1])
 
-  async function enviar(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
+  function abrirEdicao(c: ObraCusto) {
+    setEditId(c.id); setNovo(false); setErro(null)
+    setD({
+      descricao: c.descricao ?? '', categoria: c.categoria ?? '', fornecedor: c.fornecedor ?? '',
+      data: c.data ?? '', valor: String(c.valor ?? ''), pago: !!c.pago,
+    })
+  }
+  function abrirNovo() { setNovo(true); setEditId(null); setErro(null); setD(VAZIO) }
+  function cancelar() { setNovo(false); setEditId(null); setErro(null); setD(VAZIO) }
+
+  async function salvar() {
+    if (!d.descricao.trim()) { setErro('Descreva o gasto.'); return }
+    if (!d.valor.trim()) { setErro('Informe o valor.'); return }
+    const fd = new FormData()
+    fd.set('obra_id', obraId)
+    if (editId) fd.set('id', editId)
+    fd.set('descricao', d.descricao)
+    fd.set('categoria', d.categoria)
+    fd.set('fornecedor', d.fornecedor)
+    fd.set('data', d.data)
+    fd.set('valor', d.valor)
+    if (d.pago) fd.set('pago', 'on')
     setSalvando(true); setErro(null)
-    const r = await salvarCusto(new FormData(e.currentTarget))
+    const r = await salvarCusto(fd)
     setSalvando(false)
     if (!r.ok) { setErro(r.erro); return }
-    setEditando(null)
+    cancelar()
     router.refresh()
   }
 
@@ -48,21 +73,59 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
     router.refresh()
   }
 
-  const inp = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400'
-  const lbl = 'block text-xs font-medium text-gray-600 mb-1'
-  const atual = editando === 'novo' ? null : editando
+  const inp = 'w-full border border-gray-300 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400'
+  const th = 'text-left font-medium text-gray-500 px-2.5 py-2 whitespace-nowrap'
+  const td = 'px-2.5 py-2 align-top'
+
+  // Linha de edição (reutilizada por "novo" e por "editar existente").
+  const LinhaEdicao = (
+    <tr className="bg-amber-50/50">
+      <td className={td}>
+        <input className={inp} value={d.descricao} onChange={e => setD({ ...d, descricao: e.target.value })}
+          placeholder="Descrição *" autoFocus />
+      </td>
+      <td className={td}>
+        <input className={inp} list="cats-obra" value={d.categoria} onChange={e => setD({ ...d, categoria: e.target.value })}
+          placeholder="Categoria" />
+        <datalist id="cats-obra">{CATEGORIAS_CUSTO.map(c => <option key={c} value={c} />)}</datalist>
+      </td>
+      <td className={td}>
+        <input className={inp} value={d.fornecedor} onChange={e => setD({ ...d, fornecedor: e.target.value })}
+          placeholder="Fornecedor" />
+      </td>
+      <td className={td}>
+        <input className={inp} type="date" value={d.data} onChange={e => setD({ ...d, data: e.target.value })} />
+      </td>
+      <td className={td}>
+        <input className={`${inp} text-right`} inputMode="decimal" value={d.valor}
+          onChange={e => setD({ ...d, valor: e.target.value })} placeholder="0,00" />
+      </td>
+      <td className={`${td} text-center`}>
+        <input type="checkbox" className="w-4 h-4 accent-amber-600" checked={d.pago}
+          onChange={e => setD({ ...d, pago: e.target.checked })} />
+      </td>
+      <td className={`${td} whitespace-nowrap text-right`}>
+        <button onClick={salvar} disabled={salvando}
+          className="text-xs font-semibold text-white bg-amber-600 rounded-md px-2 py-1 hover:bg-amber-700 disabled:opacity-60">
+          {salvando ? '…' : '✓ Salvar'}
+        </button>
+        <button onClick={cancelar} disabled={salvando}
+          className="ml-1 text-xs text-gray-500 rounded-md px-2 py-1 hover:bg-gray-100">✕</button>
+      </td>
+    </tr>
+  )
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-5">
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
         <h3 className="font-semibold text-gray-900 flex items-center gap-2">💰 Custos</h3>
-        <button onClick={() => { setEditando('novo'); setErro(null) }}
+        <button onClick={abrirNovo}
           className="bg-amber-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-amber-700 transition-colors">
           ➕ Lançar gasto
         </button>
       </div>
 
-      {/* Resumo: orçamento / gasto / saldo + pago / a pagar */}
+      {/* Resumo: orçamento / gasto / saldo */}
       <div className="grid grid-cols-3 gap-3 mb-3">
         <div className="rounded-lg bg-gray-50 p-3 text-center">
           <p className="text-[11px] text-gray-500">Orçamento</p>
@@ -114,91 +177,69 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
         </div>
       )}
 
-      {/* Lista */}
-      {custos.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-6">Nenhum gasto lançado ainda.</p>
-      ) : (
-        <ul className="divide-y divide-gray-100">
-          {custos.map(c => (
-            <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
-              <div className="min-w-0">
-                <p className="text-sm text-gray-900 truncate">
-                  {c.descricao}
-                  {!c.pago && <span className="ml-2 text-[10px] font-semibold text-amber-700 bg-amber-100 rounded px-1.5 py-0.5">A pagar</span>}
-                </p>
-                <p className="text-[11px] text-gray-400">
-                  {c.categoria && <>{c.categoria} · </>}
-                  {fmtData(c.data) && <>{fmtData(c.data)} · </>}
-                  {c.fornecedor || ''}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-sm font-semibold text-gray-900">{brlObra(Number(c.valor))}</span>
-                <button onClick={() => { setEditando(c); setErro(null) }} className="text-gray-400 hover:text-amber-600 text-sm" aria-label="Editar">✏️</button>
-                <button onClick={() => excluir(c)} className="text-gray-400 hover:text-red-600 text-sm" aria-label="Excluir">🗑️</button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {erro && <p className="text-sm text-red-600 mb-2">{erro}</p>}
 
-      {/* Form (novo / editar) */}
-      {editando && (
-        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/40 p-4 overflow-y-auto"
-          onClick={() => !salvando && setEditando(null)}>
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md my-8" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-900">{atual ? '✏️ Editar gasto' : '➕ Lançar gasto'}</h3>
-              <button onClick={() => !salvando && setEditando(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none">×</button>
-            </div>
-            <form onSubmit={enviar} className="p-5 space-y-3">
-              <input type="hidden" name="obra_id" value={obraId} />
-              {atual && <input type="hidden" name="id" value={atual.id} />}
-              <div>
-                <label className={lbl}>Descrição *</label>
-                <input name="descricao" required defaultValue={atual?.descricao ?? ''} className={inp} placeholder="Ex.: Compra de 18 containers" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={lbl}>Categoria</label>
-                  <input name="categoria" list="cats-obra" defaultValue={atual?.categoria ?? ''} className={inp} placeholder="Containers…" />
-                  <datalist id="cats-obra">
-                    {CATEGORIAS_CUSTO.map(c => <option key={c} value={c} />)}
-                  </datalist>
-                </div>
-                <div>
-                  <label className={lbl}>Valor (R$) *</label>
-                  <input name="valor" required inputMode="decimal" defaultValue={atual?.valor ?? ''} className={inp} placeholder="0,00" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={lbl}>Data</label>
-                  <input name="data" type="date" defaultValue={atual?.data ?? ''} className={inp} />
-                </div>
-                <div>
-                  <label className={lbl}>Fornecedor</label>
-                  <input name="fornecedor" defaultValue={atual?.fornecedor ?? ''} className={inp} placeholder="Opcional" />
-                </div>
-              </div>
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input type="checkbox" name="pago" defaultChecked={atual?.pago ?? false} className="w-4 h-4 accent-amber-600" />
-                Já foi pago
-              </label>
+      {/* Tabela editável */}
+      <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <table className="w-full text-sm min-w-[720px]">
+          <thead>
+            <tr className="bg-gray-50 text-xs border-b border-gray-200">
+              <th className={th}>Descrição</th>
+              <th className={th}>Categoria</th>
+              <th className={th}>Fornecedor</th>
+              <th className={th}>Data</th>
+              <th className={`${th} text-right`}>Valor</th>
+              <th className={`${th} text-center`}>Pago</th>
+              <th className={`${th} text-right`}>Ações</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {custos.length === 0 && !novo && (
+              <tr><td colSpan={7} className="text-center text-gray-400 py-6">Nenhum gasto lançado ainda.</td></tr>
+            )}
+            {custos.map(c => (
+              editId === c.id ? (
+                <Fragment key={c.id}>{LinhaEdicao}</Fragment>
+              ) : (
+                <tr key={c.id} className="hover:bg-gray-50/60">
+                  <td className={td}>
+                    <span className="text-gray-900">{c.descricao}</span>
+                  </td>
+                  <td className={`${td} text-gray-600 whitespace-nowrap`}>{c.categoria || '—'}</td>
+                  <td className={`${td} text-gray-600`}>{c.fornecedor || '—'}</td>
+                  <td className={`${td} text-gray-500 whitespace-nowrap`}>{fmtData(c.data) || '—'}</td>
+                  <td className={`${td} text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap`}>{brlObra(Number(c.valor))}</td>
+                  <td className={`${td} text-center`}>
+                    {c.pago
+                      ? <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100 rounded px-1.5 py-0.5">Pago</span>
+                      : <span className="text-[10px] font-semibold text-amber-700 bg-amber-100 rounded px-1.5 py-0.5">A pagar</span>}
+                  </td>
+                  <td className={`${td} text-right whitespace-nowrap`}>
+                    <button onClick={() => abrirEdicao(c)} className="text-gray-400 hover:text-amber-600" aria-label="Editar">✏️</button>
+                    <button onClick={() => excluir(c)} className="ml-2 text-gray-400 hover:text-red-600" aria-label="Excluir">🗑️</button>
+                  </td>
+                </tr>
+              )
+            ))}
+            {novo && LinhaEdicao}
+          </tbody>
+          {custos.length > 0 && (
+            <tfoot>
+              <tr className="border-t-2 border-gray-200 bg-gray-50 font-semibold">
+                <td className={`${td} text-gray-700`} colSpan={4}>Total</td>
+                <td className={`${td} text-right text-gray-900 tabular-nums`}>{brlObra(total)}</td>
+                <td className={td} colSpan={2}></td>
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
 
-              {erro && <p className="text-sm text-red-600">{erro}</p>}
-
-              <div className="flex justify-end gap-2 pt-1">
-                <button type="button" onClick={() => !salvando && setEditando(null)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Cancelar</button>
-                <button type="submit" disabled={salvando}
-                  className="bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-700 disabled:opacity-60">
-                  {salvando ? 'Salvando…' : 'Salvar'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {!novo && (
+        <button onClick={abrirNovo}
+          className="mt-2 text-sm font-medium text-amber-700 hover:text-amber-800">
+          ➕ Adicionar linha
+        </button>
       )}
     </div>
   )
