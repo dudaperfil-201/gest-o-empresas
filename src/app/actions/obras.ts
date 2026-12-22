@@ -77,6 +77,7 @@ export async function criarObra(formData: FormData): Promise<Resultado> {
     data_inicio: txt(formData.get('data_inicio')),
     data_prev_fim: txt(formData.get('data_prev_fim')),
     observacoes: txt(formData.get('observacoes')),
+    retorno_esperado: txt(formData.get('retorno_esperado')),
   }).select('id').single()
   if (error) return { ok: false, erro: error.message }
   revalidatePath('/imoveis/obras')
@@ -103,6 +104,7 @@ export async function salvarObra(formData: FormData): Promise<Resultado> {
     data_inicio: txt(formData.get('data_inicio')),
     data_prev_fim: txt(formData.get('data_prev_fim')),
     observacoes: txt(formData.get('observacoes')),
+    retorno_esperado: txt(formData.get('retorno_esperado')),
   }).eq('id', id)
   if (error) return { ok: false, erro: error.message }
   revalidatePath('/imoveis/obras')

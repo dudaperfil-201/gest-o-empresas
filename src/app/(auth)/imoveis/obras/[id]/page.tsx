@@ -5,8 +5,7 @@ import { getObra } from '@/app/actions/obras'
 import { listarDocsObra } from '@/app/actions/obras-docs'
 import { STATUS_OBRA, brlObra } from '@/lib/obras'
 import ObraAcoes from './ObraAcoes'
-import CustosObra from './CustosObra'
-import AnexosObra from './AnexosObra'
+import ObraAbas from './ObraAbas'
 
 const BADGE: Record<string, string> = {
   gray: 'bg-gray-100 text-gray-700',
@@ -14,11 +13,6 @@ const BADGE: Record<string, string> = {
   amber: 'bg-amber-100 text-amber-800',
   emerald: 'bg-emerald-100 text-emerald-700',
 }
-const fmtData = (iso: string | null) => {
-  if (!iso) return '—'
-  try { return new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') } catch { return iso }
-}
-
 export default async function ObraPage({ params }: { params: Promise<{ id: string }> }) {
   await exigirImoveis()
   const { id } = await params
@@ -90,27 +84,8 @@ export default async function ObraPage({ params }: { params: Promise<{ id: strin
         </div>
       )}
 
-      {/* Detalhes */}
-      <div className="bg-white border border-gray-200 rounded-xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-        <div className="flex justify-between gap-3"><span className="text-gray-500">Endereço</span><span className="text-gray-900 text-right">{obra.endereco || '—'}</span></div>
-        <div className="flex justify-between gap-3"><span className="text-gray-500">Início</span><span className="text-gray-900">{fmtData(obra.data_inicio)}</span></div>
-        <div className="flex justify-between gap-3"><span className="text-gray-500">Previsão de término</span><span className="text-gray-900">{fmtData(obra.data_prev_fim)}</span></div>
-        <div className="flex justify-between gap-3"><span className="text-gray-500">Proprietário</span><span className="text-gray-900 text-right">{obra.proprietario || '—'}</span></div>
-        {obra.observacoes && (
-          <div className="sm:col-span-2 pt-1 border-t border-gray-100 mt-1">
-            <p className="text-gray-500 mb-0.5">Observações</p>
-            <p className="text-gray-900 whitespace-pre-line">{obra.observacoes}</p>
-          </div>
-        )}
-      </div>
-
-      {/* Custos */}
-      <CustosObra obraId={obra.id} custos={custos} orcamento={obra.orcamento} />
-
-      {/* Anexos / projetos */}
-      <div className="mt-6">
-        <AnexosObra obraId={obra.id} docsIniciais={docs} />
-      </div>
+      {/* Abas: Observações · Custos · Retorno esperado · Documentos e contratos */}
+      <ObraAbas obra={obra} custos={custos} docsIniciais={docs} />
     </div>
   )
 }

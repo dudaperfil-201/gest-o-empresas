@@ -15,6 +15,7 @@ export type Obra = {
   data_inicio: string | null
   data_prev_fim: string | null
   observacoes: string | null
+  retorno_esperado: string | null
   oculto: boolean
   criado_em: string
 }

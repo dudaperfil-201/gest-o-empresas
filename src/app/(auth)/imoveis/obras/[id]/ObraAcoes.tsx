@@ -114,7 +114,13 @@ export default function ObraAcoes({ obra }: { obra: Obra }) {
               </div>
               <div>
                 <label className={lbl}>Observações</label>
-                <textarea name="observacoes" rows={2} defaultValue={obra.observacoes ?? ''} className={inp} />
+                <textarea name="observacoes" rows={4} defaultValue={obra.observacoes ?? ''} className={inp}
+                  placeholder="Dados técnicos, matrícula, responsável, imposto/NF…" />
+              </div>
+              <div>
+                <label className={lbl}>📊 Retorno esperado</label>
+                <textarea name="retorno_esperado" rows={5} defaultValue={obra.retorno_esperado ?? ''} className={inp}
+                  placeholder="Estudo de retorno: investimento, aluguel previsto, % ao mês/ano, payback…" />
               </div>
 
               {erro && <p className="text-sm text-red-600">{erro}</p>}
