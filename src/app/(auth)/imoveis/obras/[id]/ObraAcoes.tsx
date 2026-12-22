@@ -43,6 +43,12 @@ export default function ObraAcoes({ obra }: { obra: Obra }) {
   const lbl = 'block text-xs font-medium text-gray-600 mb-1'
   const btn = 'text-xs font-medium border rounded-lg px-2.5 py-1.5 transition-colors whitespace-nowrap'
 
+  // O retorno pode ser uma tabela estruturada (JSON). Se for, não mostramos JSON cru
+  // no textarea — preservamos o valor num campo oculto e exibimos um aviso.
+  const retornoEhTabela = (() => {
+    try { return JSON.parse(obra.retorno_esperado || '')?.tipo === 'retorno-containers-v1' } catch { return false }
+  })()
+
   return (
     <>
       <div className="flex items-center gap-1.5">
@@ -119,8 +125,17 @@ export default function ObraAcoes({ obra }: { obra: Obra }) {
               </div>
               <div>
                 <label className={lbl}>📊 Retorno esperado</label>
-                <textarea name="retorno_esperado" rows={5} defaultValue={obra.retorno_esperado ?? ''} className={inp}
-                  placeholder="Estudo de retorno: investimento, aluguel previsto, % ao mês/ano, payback…" />
+                {retornoEhTabela ? (
+                  <>
+                    <input type="hidden" name="retorno_esperado" value={obra.retorno_esperado ?? ''} />
+                    <p className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+                      📊 Tabela de retorno estruturada (planilha Iron Village). Para ajustar os números, peça ao assistente.
+                    </p>
+                  </>
+                ) : (
+                  <textarea name="retorno_esperado" rows={5} defaultValue={obra.retorno_esperado ?? ''} className={inp}
+                    placeholder="Estudo de retorno: investimento, aluguel previsto, % ao mês/ano, payback…" />
+                )}
               </div>
 
               {erro && <p className="text-sm text-red-600">{erro}</p>}

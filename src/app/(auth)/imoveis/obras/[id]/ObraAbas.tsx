@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { STATUS_OBRA, type Obra, type ObraCusto } from '@/lib/obras'
+import { STATUS_OBRA, brlObra, type Obra, type ObraCusto } from '@/lib/obras'
 import type { DocObra } from '@/app/actions/obras-docs'
 import CustosObra from './CustosObra'
 import AnexosObra from './AnexosObra'
@@ -9,6 +9,114 @@ import AnexosObra from './AnexosObra'
 const fmtData = (iso: string | null) => {
   if (!iso) return '—'
   try { return new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') } catch { return iso }
+}
+const pctFmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'
+
+// Estrutura do estudo de retorno (planilha Iron Village), guardada em obra.retorno_esperado como JSON.
+type RetornoCenario = { titulo: string; unidades: number; alugueis: number[] }
+type RetornoDados = {
+  tipo: 'retorno-containers-v1'
+  fonte?: string
+  baseInvest: number
+  investimento: { rot: string; valor: number }[]
+  principal: RetornoCenario
+  alternativo?: RetornoCenario
+  notas?: string[]
+}
+
+function lerRetorno(txt: string | null): RetornoDados | null {
+  if (!txt) return null
+  try {
+    const o = JSON.parse(txt)
+    if (o && o.tipo === 'retorno-containers-v1' && o.principal) return o as RetornoDados
+  } catch { /* texto livre antigo */ }
+  return null
+}
+
+function TabelaCenario({ c, base }: { c: RetornoCenario; base: number }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-gray-200">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-gray-50 text-gray-500 text-xs">
+            <th className="text-left font-medium px-3 py-2">Aluguel / unidade</th>
+            <th className="text-right font-medium px-3 py-2">Receita / mês ({c.unidades} un.)</th>
+            <th className="text-right font-medium px-3 py-2">Retorno bruto / mês</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {c.alugueis.map(a => {
+            const receita = a * c.unidades
+            const pct = base > 0 ? (receita / base) * 100 : 0
+            return (
+              <tr key={a}>
+                <td className="px-3 py-2 text-gray-700">{brlObra(a)}</td>
+                <td className="px-3 py-2 text-right font-semibold text-gray-900 tabular-nums">{brlObra(receita)}</td>
+                <td className="px-3 py-2 text-right font-semibold text-emerald-700 tabular-nums">{pctFmt(pct)}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function RetornoView({ dados }: { dados: RetornoDados }) {
+  const anual = (m: number) => pctFmt(m * 12)
+  const faixaBase = dados.principal.alugueis
+  const minPct = (faixaBase[0] * dados.principal.unidades / dados.baseInvest) * 100
+  const maxPct = (faixaBase[faixaBase.length - 1] * dados.principal.unidades / dados.baseInvest) * 100
+  return (
+    <div className="space-y-5">
+      {/* Receita e retorno — cenário principal */}
+      <div>
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+          Receita e retorno mensal · {dados.principal.titulo}
+        </p>
+        <TabelaCenario c={dados.principal} base={dados.baseInvest} />
+        <p className="text-[11px] text-gray-500 mt-1.5">
+          Retorno bruto de <b>{pctFmt(minPct)}</b> a <b>{pctFmt(maxPct)}</b> ao mês
+          ({anual(minPct)}–{anual(maxPct)} ao ano) sobre o investimento de <b>{brlObra(dados.baseInvest)}</b>.
+        </p>
+      </div>
+
+      {/* Cenário alternativo */}
+      {dados.alternativo && (
+        <div>
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+            Alternativa · {dados.alternativo.titulo}
+          </p>
+          <TabelaCenario c={dados.alternativo} base={dados.baseInvest} />
+        </div>
+      )}
+
+      {/* Investimento */}
+      <div>
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Investimento estimado</p>
+        <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <table className="w-full text-sm">
+            <tbody className="divide-y divide-gray-100">
+              {dados.investimento.map((l, i) => (
+                <tr key={i}>
+                  <td className="px-3 py-2 text-gray-700">{l.rot}</td>
+                  <td className="px-3 py-2 text-right font-semibold text-gray-900 tabular-nums">{brlObra(l.valor)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Notas */}
+      {dados.notas && dados.notas.length > 0 && (
+        <ul className="text-[11px] text-gray-500 space-y-1 list-disc pl-4">
+          {dados.notas.map((n, i) => <li key={i}>{n}</li>)}
+        </ul>
+      )}
+      {dados.fonte && <p className="text-[11px] text-gray-400">Fonte: {dados.fonte}.</p>}
+    </div>
+  )
 }
 
 type AbaId = 'observacoes' | 'custos' | 'retorno' | 'documentos'
@@ -37,6 +145,7 @@ export default function ObraAbas({
 }) {
   const [aba, setAba] = useState<AbaId>('observacoes')
 
+  const retorno = lerRetorno(obra.retorno_esperado)
   const contagem: Partial<Record<AbaId, number>> = { custos: custos.length, documentos: docsIniciais.length }
 
   return (
@@ -102,7 +211,9 @@ export default function ObraAbas({
         <div className={aba === 'retorno' ? '' : 'hidden'}>
           <div className="bg-white border border-gray-200 rounded-xl p-5">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">📊 Retorno esperado</h3>
-            {obra.retorno_esperado ? (
+            {retorno ? (
+              <RetornoView dados={retorno} />
+            ) : obra.retorno_esperado ? (
               <p className="text-sm text-gray-900 whitespace-pre-line leading-relaxed">{obra.retorno_esperado}</p>
             ) : (
               <p className="text-sm text-gray-400">Nenhum estudo de retorno lançado. Use ✏️ Editar para incluir.</p>
