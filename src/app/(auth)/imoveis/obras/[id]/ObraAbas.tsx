@@ -64,10 +64,6 @@ function TabelaCenario({ c, base }: { c: RetornoCenario; base: number }) {
 
 function RetornoView({ dados, investTotal }: { dados: RetornoDados; investTotal: number }) {
   const base = dados.baseInvestFixo ?? investTotal
-  const anual = (m: number) => pctFmt(m * 12)
-  const faixaBase = dados.principal.alugueis
-  const minPct = base > 0 ? (faixaBase[0] * dados.principal.unidades / base) * 100 : 0
-  const maxPct = base > 0 ? (faixaBase[faixaBase.length - 1] * dados.principal.unidades / base) * 100 : 0
   return (
     <div className="space-y-5">
       {/* Receita e retorno — cenário principal */}
@@ -76,10 +72,6 @@ function RetornoView({ dados, investTotal }: { dados: RetornoDados; investTotal:
           Receita e retorno mensal · {dados.principal.titulo}
         </p>
         <TabelaCenario c={dados.principal} base={base} />
-        <p className="text-[11px] text-gray-500 mt-1.5">
-          Retorno bruto de <b>{pctFmt(minPct)}</b> a <b>{pctFmt(maxPct)}</b> ao mês
-          ({anual(minPct)}–{anual(maxPct)} ao ano) sobre o investimento de <b>{brlObra(base)}</b>.
-        </p>
       </div>
 
       {/* Cenário alternativo */}
@@ -91,36 +83,6 @@ function RetornoView({ dados, investTotal }: { dados: RetornoDados; investTotal:
           <TabelaCenario c={dados.alternativo} base={base} />
         </div>
       )}
-
-      {/* Investimento considerado (= custos lançados) */}
-      <div>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Investimento considerado</p>
-        <div className="overflow-x-auto rounded-lg border border-gray-200">
-          <table className="w-full text-sm">
-            <tbody className="divide-y divide-gray-100">
-              <tr>
-                <td className="px-3 py-2 text-gray-700">Custos lançados (sem nota fiscal)</td>
-                <td className="px-3 py-2 text-right font-semibold text-gray-900 tabular-nums">{brlObra(base)}</td>
-              </tr>
-              {dados.impostoNF ? (
-                <tr>
-                  <td className="px-3 py-2 text-gray-700">Com nota fiscal (+ imposto 12% s/ contêineres)</td>
-                  <td className="px-3 py-2 text-right font-semibold text-gray-900 tabular-nums">{brlObra(base + dados.impostoNF)}</td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-[11px] text-gray-500 mt-1.5">Base do % = custos lançados no card 💰 Custos ({brlObra(base)}).</p>
-      </div>
-
-      {/* Notas */}
-      {dados.notas && dados.notas.length > 0 && (
-        <ul className="text-[11px] text-gray-500 space-y-1 list-disc pl-4">
-          {dados.notas.map((n, i) => <li key={i}>{n}</li>)}
-        </ul>
-      )}
-      {dados.fonte && <p className="text-[11px] text-gray-400">Fonte: {dados.fonte}.</p>}
     </div>
   )
 }
