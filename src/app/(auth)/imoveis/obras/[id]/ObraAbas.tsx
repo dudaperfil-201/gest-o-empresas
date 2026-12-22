@@ -13,11 +13,19 @@ const fmtData = (iso: string | null) => {
 
 type AbaId = 'observacoes' | 'custos' | 'retorno' | 'documentos'
 
-const ABAS: { id: AbaId; label: string; icone: string }[] = [
-  { id: 'observacoes', label: 'Observações', icone: '📝' },
-  { id: 'custos', label: 'Custos', icone: '💰' },
-  { id: 'retorno', label: 'Retorno esperado', icone: '📊' },
-  { id: 'documentos', label: 'Documentos e contratos', icone: '📎' },
+// Classes literais (Tailwind não gera classes montadas dinamicamente).
+const CORES: Record<string, { borda: string; ring: string; texto: string; bg: string; bgHover: string; cardAtivo: string }> = {
+  slate:   { borda: 'hover:border-slate-400',   ring: 'border-slate-400 ring-2 ring-slate-200',     texto: 'text-slate-700',   bg: 'bg-slate-100',   bgHover: 'group-hover:bg-slate-200',   cardAtivo: 'bg-slate-50' },
+  amber:   { borda: 'hover:border-amber-400',   ring: 'border-amber-400 ring-2 ring-amber-200',     texto: 'text-amber-700',   bg: 'bg-amber-50',    bgHover: 'group-hover:bg-amber-100',    cardAtivo: 'bg-amber-50/60' },
+  emerald: { borda: 'hover:border-emerald-400', ring: 'border-emerald-400 ring-2 ring-emerald-200', texto: 'text-emerald-700', bg: 'bg-emerald-50',  bgHover: 'group-hover:bg-emerald-100',  cardAtivo: 'bg-emerald-50/60' },
+  blue:    { borda: 'hover:border-blue-400',    ring: 'border-blue-400 ring-2 ring-blue-200',       texto: 'text-blue-700',    bg: 'bg-blue-50',     bgHover: 'group-hover:bg-blue-100',     cardAtivo: 'bg-blue-50/60' },
+}
+
+const ABAS: { id: AbaId; emoji: string; titulo: string; desc: string; cor: keyof typeof CORES }[] = [
+  { id: 'observacoes', emoji: '📝', titulo: 'OBSERVAÇÕES', desc: 'Dados, matrícula e notas técnicas.', cor: 'slate' },
+  { id: 'custos',      emoji: '💰', titulo: 'CUSTOS',      desc: 'Gastos lançados: pago e a pagar.',    cor: 'amber' },
+  { id: 'retorno',     emoji: '📊', titulo: 'RETORNO ESPERADO', desc: 'Estudo de retorno da obra.',     cor: 'emerald' },
+  { id: 'documentos',  emoji: '📎', titulo: 'DOCUMENTOS E CONTRATOS', desc: 'Projetos, contratos e anexos.', cor: 'blue' },
 ]
 
 export default function ObraAbas({
@@ -29,41 +37,40 @@ export default function ObraAbas({
 }) {
   const [aba, setAba] = useState<AbaId>('observacoes')
 
-  const nCustos = custos.length
-  const nDocs = docsIniciais.length
-  const contagem: Partial<Record<AbaId, number>> = { custos: nCustos, documentos: nDocs }
+  const contagem: Partial<Record<AbaId, number>> = { custos: custos.length, documentos: docsIniciais.length }
 
   return (
     <div>
-      {/* Barra de abas */}
-      <div className="flex gap-1.5 overflow-x-auto pb-px -mb-px border-b border-gray-200">
+      {/* Cards de seção */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
         {ABAS.map(a => {
+          const cor = CORES[a.cor]
           const ativa = aba === a.id
           const n = contagem[a.id]
           return (
             <button
               key={a.id}
               onClick={() => setAba(a.id)}
-              className={`flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
-                ativa
-                  ? 'border-amber-500 text-amber-700 bg-amber-50/60'
-                  : 'border-transparent text-gray-500 hover:text-gray-800 hover:bg-gray-50'
+              aria-pressed={ativa}
+              className={`group relative bg-white border rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center transition-all hover:shadow-md ${
+                ativa ? cor.ring + ' ' + cor.cardAtivo : 'border-gray-200 ' + cor.borda
               }`}
             >
-              <span>{a.icone}</span>
-              <span>{a.label}</span>
               {n != null && n > 0 && (
-                <span className={`text-[10px] font-semibold rounded-full px-1.5 py-px ${
-                  ativa ? 'bg-amber-200 text-amber-800' : 'bg-gray-200 text-gray-600'
-                }`}>{n}</span>
+                <span className={`absolute top-2.5 right-2.5 text-[10px] font-bold rounded-full px-1.5 py-px ${cor.bg} ${cor.texto}`}>{n}</span>
               )}
+              <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${cor.bg} flex items-center justify-center text-3xl sm:text-4xl ${cor.bgHover} transition-colors`}>
+                {a.emoji}
+              </div>
+              <h3 className={`mt-3 text-xs sm:text-sm font-bold leading-tight ${ativa ? cor.texto : 'text-gray-800'}`}>{a.titulo}</h3>
+              <p className="mt-1 text-[11px] text-gray-500 hidden sm:block leading-snug">{a.desc}</p>
             </button>
           )
         })}
       </div>
 
       {/* Painéis (mantidos montados; só o ativo aparece) */}
-      <div className="pt-4">
+      <div>
         {/* OBSERVAÇÕES */}
         <div className={aba === 'observacoes' ? '' : 'hidden'}>
           <div className="bg-white border border-gray-200 rounded-xl p-5">
