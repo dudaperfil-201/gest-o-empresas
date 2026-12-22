@@ -17,8 +17,8 @@ type RetornoCenario = { titulo: string; unidades: number; alugueis: number[] }
 type RetornoDados = {
   tipo: 'retorno-containers-v1'
   fonte?: string
-  baseInvest: number
-  investimento: { rot: string; valor: number }[]
+  baseInvestFixo?: number   // se ausente, usa o total de custos lançados
+  impostoNF?: number        // imposto/NF que entraria no investimento (ex.: 12% dos contêineres)
   principal: RetornoCenario
   alternativo?: RetornoCenario
   notas?: string[]
@@ -62,11 +62,12 @@ function TabelaCenario({ c, base }: { c: RetornoCenario; base: number }) {
   )
 }
 
-function RetornoView({ dados }: { dados: RetornoDados }) {
+function RetornoView({ dados, investTotal }: { dados: RetornoDados; investTotal: number }) {
+  const base = dados.baseInvestFixo ?? investTotal
   const anual = (m: number) => pctFmt(m * 12)
   const faixaBase = dados.principal.alugueis
-  const minPct = (faixaBase[0] * dados.principal.unidades / dados.baseInvest) * 100
-  const maxPct = (faixaBase[faixaBase.length - 1] * dados.principal.unidades / dados.baseInvest) * 100
+  const minPct = base > 0 ? (faixaBase[0] * dados.principal.unidades / base) * 100 : 0
+  const maxPct = base > 0 ? (faixaBase[faixaBase.length - 1] * dados.principal.unidades / base) * 100 : 0
   return (
     <div className="space-y-5">
       {/* Receita e retorno — cenário principal */}
@@ -74,10 +75,10 @@ function RetornoView({ dados }: { dados: RetornoDados }) {
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
           Receita e retorno mensal · {dados.principal.titulo}
         </p>
-        <TabelaCenario c={dados.principal} base={dados.baseInvest} />
+        <TabelaCenario c={dados.principal} base={base} />
         <p className="text-[11px] text-gray-500 mt-1.5">
           Retorno bruto de <b>{pctFmt(minPct)}</b> a <b>{pctFmt(maxPct)}</b> ao mês
-          ({anual(minPct)}–{anual(maxPct)} ao ano) sobre o investimento de <b>{brlObra(dados.baseInvest)}</b>.
+          ({anual(minPct)}–{anual(maxPct)} ao ano) sobre o investimento de <b>{brlObra(base)}</b>.
         </p>
       </div>
 
@@ -87,25 +88,30 @@ function RetornoView({ dados }: { dados: RetornoDados }) {
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
             Alternativa · {dados.alternativo.titulo}
           </p>
-          <TabelaCenario c={dados.alternativo} base={dados.baseInvest} />
+          <TabelaCenario c={dados.alternativo} base={base} />
         </div>
       )}
 
-      {/* Investimento */}
+      {/* Investimento considerado (= custos lançados) */}
       <div>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Investimento estimado</p>
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Investimento considerado</p>
         <div className="overflow-x-auto rounded-lg border border-gray-200">
           <table className="w-full text-sm">
             <tbody className="divide-y divide-gray-100">
-              {dados.investimento.map((l, i) => (
-                <tr key={i}>
-                  <td className="px-3 py-2 text-gray-700">{l.rot}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-gray-900 tabular-nums">{brlObra(l.valor)}</td>
+              <tr>
+                <td className="px-3 py-2 text-gray-700">Custos lançados (sem nota fiscal)</td>
+                <td className="px-3 py-2 text-right font-semibold text-gray-900 tabular-nums">{brlObra(base)}</td>
+              </tr>
+              {dados.impostoNF ? (
+                <tr>
+                  <td className="px-3 py-2 text-gray-700">Com nota fiscal (+ imposto 12% s/ contêineres)</td>
+                  <td className="px-3 py-2 text-right font-semibold text-gray-900 tabular-nums">{brlObra(base + dados.impostoNF)}</td>
                 </tr>
-              ))}
+              ) : null}
             </tbody>
           </table>
         </div>
+        <p className="text-[11px] text-gray-500 mt-1.5">Base do % = custos lançados no card 💰 Custos ({brlObra(base)}).</p>
       </div>
 
       {/* Notas */}
@@ -146,6 +152,7 @@ export default function ObraAbas({
   const [aba, setAba] = useState<AbaId>('observacoes')
 
   const retorno = lerRetorno(obra.retorno_esperado)
+  const investTotal = custos.reduce((s, c) => s + (Number(c.valor) || 0), 0)
   const contagem: Partial<Record<AbaId, number>> = { custos: custos.length, documentos: docsIniciais.length }
 
   return (
@@ -212,7 +219,7 @@ export default function ObraAbas({
           <div className="bg-white border border-gray-200 rounded-xl p-5">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">📊 Retorno esperado</h3>
             {retorno ? (
-              <RetornoView dados={retorno} />
+              <RetornoView dados={retorno} investTotal={investTotal} />
             ) : obra.retorno_esperado ? (
               <p className="text-sm text-gray-900 whitespace-pre-line leading-relaxed">{obra.retorno_esperado}</p>
             ) : (
