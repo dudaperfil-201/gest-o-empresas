@@ -52,17 +52,20 @@ function TabelaCenario({ c, base }: { c: RetornoCenario; base: number }) {
             <th className="text-left font-medium px-3 py-2">Aluguel / unidade</th>
             <th className="text-right font-medium px-3 py-2">Receita / mês ({c.unidades} un.)</th>
             <th className="text-right font-medium px-3 py-2">Retorno bruto / mês</th>
+            <th className="text-right font-medium px-3 py-2">Payback</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
           {c.alugueis.map(a => {
             const receita = a * c.unidades
             const pct = base > 0 ? (receita / base) * 100 : 0
+            const anos = receita > 0 ? base / (receita * 12) : 0
             return (
               <tr key={a}>
                 <td className="px-3 py-2 text-gray-700">{brlObra(a)}</td>
                 <td className="px-3 py-2 text-right font-semibold text-gray-900 tabular-nums">{brlObra(receita)}</td>
                 <td className="px-3 py-2 text-right font-semibold text-emerald-700 tabular-nums">{pctFmt(pct)}</td>
+                <td className="px-3 py-2 text-right text-gray-700 tabular-nums">{anos.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} anos</td>
               </tr>
             )
           })}
