@@ -3,7 +3,7 @@
 import { Fragment, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { salvarCusto, removerCusto } from '@/app/actions/obras'
-import { CATEGORIAS_CUSTO, brlObra, type ObraCusto } from '@/lib/obras'
+import { brlObra, type ObraCusto } from '@/lib/obras'
 
 const fmtData = (iso: string | null) => {
   if (!iso) return ''
@@ -27,14 +27,6 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
   const saldo = orcamento != null ? orcamento - total : null
   const pct = orcamento && orcamento > 0 ? Math.min(100, (total / orcamento) * 100) : null
   const estourou = orcamento != null && total > orcamento
-
-  // Totais por categoria (maior primeiro).
-  const porCat = new Map<string, number>()
-  for (const c of custos) {
-    const k = c.categoria || 'Sem categoria'
-    porCat.set(k, (porCat.get(k) ?? 0) + (Number(c.valor) || 0))
-  }
-  const categorias = [...porCat.entries()].sort((a, b) => b[1] - a[1])
 
   function abrirEdicao(c: ObraCusto) {
     setEditId(c.id); setNovo(false); setErro(null)
@@ -83,15 +75,6 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
       <td className={td}>
         <input className={inp} value={d.descricao} onChange={e => setD({ ...d, descricao: e.target.value })}
           placeholder="Descrição *" autoFocus />
-      </td>
-      <td className={td}>
-        <input className={inp} list="cats-obra" value={d.categoria} onChange={e => setD({ ...d, categoria: e.target.value })}
-          placeholder="Categoria" />
-        <datalist id="cats-obra">{CATEGORIAS_CUSTO.map(c => <option key={c} value={c} />)}</datalist>
-      </td>
-      <td className={td}>
-        <input className={inp} value={d.fornecedor} onChange={e => setD({ ...d, fornecedor: e.target.value })}
-          placeholder="Fornecedor" />
       </td>
       <td className={td}>
         <input className={inp} type="date" value={d.data} onChange={e => setD({ ...d, data: e.target.value })} />
@@ -166,27 +149,14 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
         </div>
       </div>
 
-      {/* Por categoria */}
-      {categorias.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          {categorias.map(([cat, v]) => (
-            <span key={cat} className="text-[11px] bg-gray-100 text-gray-600 rounded-full px-2.5 py-1">
-              {cat}: <b className="text-gray-800">{brlObra(v)}</b>
-            </span>
-          ))}
-        </div>
-      )}
-
       {erro && <p className="text-sm text-red-600 mb-2">{erro}</p>}
 
       {/* Tabela editável */}
       <div className="overflow-x-auto rounded-lg border border-gray-200">
-        <table className="w-full text-sm min-w-[720px]">
+        <table className="w-full text-sm">
           <thead>
             <tr className="bg-gray-50 text-xs border-b border-gray-200">
               <th className={th}>Descrição</th>
-              <th className={th}>Categoria</th>
-              <th className={th}>Fornecedor</th>
               <th className={th}>Data</th>
               <th className={`${th} text-right`}>Valor</th>
               <th className={`${th} text-center`}>Pago</th>
@@ -195,7 +165,7 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
           </thead>
           <tbody className="divide-y divide-gray-100">
             {custos.length === 0 && !novo && (
-              <tr><td colSpan={7} className="text-center text-gray-400 py-6">Nenhum gasto lançado ainda.</td></tr>
+              <tr><td colSpan={5} className="text-center text-gray-400 py-6">Nenhum gasto lançado ainda.</td></tr>
             )}
             {custos.map(c => (
               editId === c.id ? (
@@ -205,8 +175,6 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
                   <td className={td}>
                     <span className="text-gray-900">{c.descricao}</span>
                   </td>
-                  <td className={`${td} text-gray-600 whitespace-nowrap`}>{c.categoria || '—'}</td>
-                  <td className={`${td} text-gray-600`}>{c.fornecedor || '—'}</td>
                   <td className={`${td} text-gray-500 whitespace-nowrap`}>{fmtData(c.data) || '—'}</td>
                   <td className={`${td} text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap`}>{brlObra(Number(c.valor))}</td>
                   <td className={`${td} text-center`}>
@@ -226,7 +194,7 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
           {custos.length > 0 && (
             <tfoot>
               <tr className="border-t-2 border-gray-200 bg-gray-50 font-semibold">
-                <td className={`${td} text-gray-700`} colSpan={4}>Total</td>
+                <td className={`${td} text-gray-700`} colSpan={2}>Total</td>
                 <td className={`${td} text-right text-gray-900 tabular-nums`}>{brlObra(total)}</td>
                 <td className={td} colSpan={2}></td>
               </tr>
