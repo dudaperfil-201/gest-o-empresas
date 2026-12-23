@@ -3,9 +3,6 @@
 import { useRef, useState } from 'react'
 import { listarDocsObra, uploadDocObra, removerDocObra, type DocObra } from '@/app/actions/obras-docs'
 
-const fmtTam = (n: number) => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`
-const fmtData = (iso: string) => { try { return new Date(iso).toLocaleDateString('pt-BR') } catch { return '' } }
-
 // Projetos e anexos da obra (plantas, projeto, ARTs, orçamentos, fotos…). Seção fixa na
 // página, com arrastar-e-soltar. Mesmo padrão de storage dos documentos de imóvel.
 export default function AnexosObra({ obraId, docsIniciais }: { obraId: string; docsIniciais: DocObra[] }) {
@@ -58,16 +55,15 @@ export default function AnexosObra({ obraId, docsIniciais }: { obraId: string; d
         onDragLeave={e => { e.preventDefault(); setArrastando(false) }}
         onDrop={onDrop}
         aria-disabled={enviando}
-        className={`rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors ${
+        className={`rounded-lg border-2 border-dashed px-4 py-2.5 flex items-center justify-center gap-2 cursor-pointer transition-colors ${
           arrastando ? 'border-amber-500 bg-amber-100' : 'border-amber-300 bg-amber-50/50 hover:bg-amber-50'
         } ${enviando ? 'opacity-60 pointer-events-none' : ''}`}>
         <input ref={inputRef} type="file" multiple className="hidden"
           onChange={e => { if (e.target.files?.length) enviarArquivos(e.target.files) }} />
-        <p className="text-3xl mb-1">{enviando ? '⏳' : '📎'}</p>
-        <p className="text-sm font-medium text-gray-700">
+        <span className="text-lg">{enviando ? '⏳' : '📎'}</span>
+        <span className="text-sm font-medium text-gray-700">
           {enviando ? 'Enviando…' : arrastando ? 'Solte para enviar' : 'Arraste os arquivos aqui'}
-        </p>
-        {!enviando && <p className="text-[11px] text-gray-400 mt-1">ou clique para escolher · plantas, projeto, ARTs, orçamentos, fotos… até 25 MB cada</p>}
+        </span>
       </div>
 
       {erro && <p className="text-sm text-red-600 mt-3">{erro}</p>}
@@ -80,7 +76,6 @@ export default function AnexosObra({ obraId, docsIniciais }: { obraId: string; d
             <li key={d.path} className="flex items-center justify-between gap-3 py-2.5">
               <a href={d.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 group">
                 <span className="text-sm text-amber-700 group-hover:underline block truncate">{d.nome}</span>
-                <span className="text-[11px] text-gray-400">{fmtTam(d.tamanho)}{d.criadoEm ? ` · ${fmtData(d.criadoEm)}` : ''}</span>
               </a>
               <div className="flex items-center gap-1.5 shrink-0">
                 <a href={d.urlDownload} download={d.nome}
