@@ -1,10 +1,20 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { STATUS_OBRA, brlObra, type Obra, type ObraCusto } from '@/lib/obras'
 import type { DocObra } from '@/app/actions/obras-docs'
+import { salvarBaseRetorno } from '@/app/actions/obras'
 import CustosObra from './CustosObra'
 import AnexosObra from './AnexosObra'
+
+// "1.000.000,00" / "1000000" → 1000000
+const parseBRL = (s: string): number | null => {
+  const t = s.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')
+  if (!t) return null
+  const n = Number(t)
+  return isFinite(n) ? n : null
+}
 
 const fmtData = (iso: string | null) => {
   if (!iso) return '—'
@@ -62,10 +72,99 @@ function TabelaCenario({ c, base }: { c: RetornoCenario; base: number }) {
   )
 }
 
-function RetornoView({ dados, investTotal }: { dados: RetornoDados; investTotal: number }) {
-  const base = dados.baseInvestFixo ?? investTotal
+function BaseEditavel({ obraId, baseFixo, custoLancado, onSalvo }: {
+  obraId: string; baseFixo?: number; custoLancado: number; onSalvo: (v: number | null) => void
+}) {
+  const router = useRouter()
+  const base = baseFixo ?? custoLancado
+  const [editando, setEditando] = useState(false)
+  const [valor, setValor] = useState('')
+  const [salvando, setSalvando] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+
+  const abrir = () => { setValor(String(base)); setErro(null); setEditando(true) }
+
+  async function salvar() {
+    const n = parseBRL(valor)
+    if (n == null || n <= 0) { setErro('Informe um valor válido.'); return }
+    setSalvando(true); setErro(null)
+    const r = await salvarBaseRetorno(obraId, n)
+    setSalvando(false)
+    if (!r.ok) { setErro(r.erro); return }
+    onSalvo(n); setEditando(false); router.refresh()
+  }
+
+  async function usarCusto() {
+    setSalvando(true); setErro(null)
+    const r = await salvarBaseRetorno(obraId, null) // volta a seguir o custo lançado
+    setSalvando(false)
+    if (!r.ok) { setErro(r.erro); return }
+    onSalvo(null); setEditando(false); router.refresh()
+  }
+
+  return (
+    <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Custo da obra · base do retorno</p>
+          {!editando && (
+            <p className="mt-0.5 text-2xl font-bold text-emerald-900 tabular-nums">{brlObra(base)}</p>
+          )}
+          {!editando && (
+            <p className="mt-0.5 text-[11px] text-emerald-700/80">
+              {baseFixo != null
+                ? 'Valor fixo definido por você. Todos os % abaixo são calculados sobre ele.'
+                : `Seguindo o total de custos lançados (${brlObra(custoLancado)}). Edite para fixar um valor.`}
+            </p>
+          )}
+        </div>
+        {!editando && (
+          <button onClick={abrir} className="text-xs font-semibold text-emerald-700 border border-emerald-300 rounded-lg px-3 py-1.5 hover:bg-emerald-100 transition-colors">
+            ✏️ Editar base
+          </button>
+        )}
+      </div>
+
+      {editando && (
+        <div className="mt-3 space-y-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm text-emerald-900 font-medium">R$</span>
+            <input
+              autoFocus
+              value={valor}
+              onChange={e => setValor(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') salvar(); if (e.key === 'Escape') setEditando(false) }}
+              inputMode="decimal"
+              placeholder="1.000.000,00"
+              className="w-44 rounded-lg border border-emerald-300 px-3 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-200"
+            />
+            <button onClick={salvar} disabled={salvando} className="text-xs font-semibold text-white bg-emerald-600 rounded-lg px-3 py-1.5 hover:bg-emerald-700 disabled:opacity-50 transition-colors">
+              {salvando ? 'Salvando…' : '✓ Salvar'}
+            </button>
+            <button onClick={() => setEditando(false)} disabled={salvando} className="text-xs font-semibold text-gray-600 border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-100 disabled:opacity-50 transition-colors">
+              ✕
+            </button>
+          </div>
+          <button onClick={usarCusto} disabled={salvando} className="text-[11px] text-emerald-700 underline hover:text-emerald-900 disabled:opacity-50">
+            Usar o total de custos lançados ({brlObra(custoLancado)})
+          </button>
+          {erro && <p className="text-xs text-red-600">{erro}</p>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function RetornoView({ obraId, dados, investTotal }: { obraId: string; dados: RetornoDados; investTotal: number }) {
+  // base local pra refletir a edição na hora, sem esperar o refresh do servidor
+  const [baseFixoLocal, setBaseFixoLocal] = useState<number | null | undefined>(dados.baseInvestFixo)
+  const base = (baseFixoLocal ?? dados.baseInvestFixo) ?? investTotal
+  const baseFixo = baseFixoLocal === null ? undefined : (baseFixoLocal ?? dados.baseInvestFixo)
+
   return (
     <div className="space-y-5">
+      <BaseEditavel obraId={obraId} baseFixo={baseFixo} custoLancado={investTotal} onSalvo={setBaseFixoLocal} />
+
       {/* Receita e retorno — cenário principal */}
       <div>
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
@@ -181,7 +280,7 @@ export default function ObraAbas({
           <div className="bg-white border border-gray-200 rounded-xl p-5">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">📊 Retorno esperado</h3>
             {retorno ? (
-              <RetornoView dados={retorno} investTotal={investTotal} />
+              <RetornoView obraId={obra.id} dados={retorno} investTotal={investTotal} />
             ) : obra.retorno_esperado ? (
               <p className="text-sm text-gray-900 whitespace-pre-line leading-relaxed">{obra.retorno_esperado}</p>
             ) : (

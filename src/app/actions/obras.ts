@@ -112,6 +112,26 @@ export async function salvarObra(formData: FormData): Promise<Resultado> {
   return { ok: true }
 }
 
+// Grava só o custo-base do cálculo de retorno (baseInvestFixo) dentro do JSON
+// de retorno_esperado — editável direto no card, muda os % junto com a obra.
+export async function salvarBaseRetorno(obraId: string, base: number | null): Promise<Resultado> {
+  const sessao = await getSessao()
+  if (!sessao?.podeImoveis) return { ok: false, erro: 'Sem permissão.' }
+  if (!obraId) return { ok: false, erro: 'Obra inválida.' }
+  const admin = createAdminClient()
+  const { data: obra } = await admin.from('obras').select('retorno_esperado').eq('id', obraId).maybeSingle()
+  if (!obra) return { ok: false, erro: 'Obra não encontrada.' }
+  let dados: Record<string, unknown> = {}
+  try { dados = JSON.parse(obra.retorno_esperado || '{}') } catch { dados = {} }
+  if (!dados.tipo) dados.tipo = 'retorno-containers-v1'
+  if (base == null || !isFinite(base) || base <= 0) delete dados.baseInvestFixo
+  else dados.baseInvestFixo = base
+  const { error } = await admin.from('obras').update({ retorno_esperado: JSON.stringify(dados) }).eq('id', obraId)
+  if (error) return { ok: false, erro: error.message }
+  revalidatePath(`/imoveis/obras/${obraId}`)
+  return { ok: true }
+}
+
 export async function setObraOculto(id: string, oculto: boolean): Promise<Resultado> {
   const sessao = await getSessao()
   if (!sessao?.podeImoveis) return { ok: false, erro: 'Sem permissão.' }
