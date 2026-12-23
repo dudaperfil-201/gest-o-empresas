@@ -15,6 +15,7 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
   const [d, setD] = useState<Rascunho>(VAZIO)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const [statusDe, setStatusDe] = useState<ObraCusto | null>(null)  // custo com o modal de status aberto
 
   const total = custos.reduce((s, c) => s + (Number(c.valor) || 0), 0)
   const pago = custos.filter(c => c.pago).reduce((s, c) => s + (Number(c.valor) || 0), 0)
@@ -50,6 +51,25 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
     setSalvando(false)
     if (!r.ok) { setErro(r.erro); return }
     cancelar()
+    router.refresh()
+  }
+
+  // Troca só o status pago/a pagar a partir do modal (reenvia os campos da linha).
+  async function mudarPago(c: ObraCusto, pago: boolean) {
+    const fd = new FormData()
+    fd.set('obra_id', obraId)
+    fd.set('id', c.id)
+    fd.set('descricao', c.descricao ?? '')
+    fd.set('categoria', c.categoria ?? '')
+    fd.set('fornecedor', c.fornecedor ?? '')
+    fd.set('data', c.data ?? '')
+    fd.set('valor', String(c.valor ?? ''))
+    if (pago) fd.set('pago', 'on')
+    setSalvando(true)
+    const r = await salvarCusto(fd)
+    setSalvando(false)
+    setStatusDe(null)
+    if (!r.ok) { setErro(r.erro); return }
     router.refresh()
   }
 
@@ -168,9 +188,12 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
                   </td>
                   <td className={`${td} text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap`}>{brlObra(Number(c.valor))}</td>
                   <td className={`${td} text-center`}>
-                    {c.pago
-                      ? <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100 rounded px-1.5 py-0.5">Pago</span>
-                      : <span className="text-[10px] font-semibold text-amber-700 bg-amber-100 rounded px-1.5 py-0.5">A pagar</span>}
+                    <button onClick={() => setStatusDe(c)} title="Clique para mudar o status"
+                      className={`text-[10px] font-semibold rounded px-1.5 py-0.5 hover:ring-2 transition-all ${
+                        c.pago ? 'text-emerald-700 bg-emerald-100 hover:ring-emerald-300' : 'text-amber-700 bg-amber-100 hover:ring-amber-300'
+                      }`}>
+                      {c.pago ? 'Pago' : 'A pagar'} ▾
+                    </button>
                   </td>
                   <td className={`${td} text-right whitespace-nowrap`}>
                     <button onClick={() => abrirEdicao(c)} className="text-gray-400 hover:text-amber-600" aria-label="Editar">✏️</button>
@@ -198,6 +221,33 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
           className="mt-2 text-sm font-medium text-amber-700 hover:text-amber-800">
           ➕ Adicionar linha
         </button>
+      )}
+
+      {/* Modal de escolha do status (Pago / A pagar) */}
+      {statusDe && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => !salvando && setStatusDe(null)}>
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-xs p-5" onClick={e => e.stopPropagation()}>
+            <p className="text-sm font-semibold text-gray-900">{statusDe.descricao}</p>
+            <p className="text-xs text-gray-500 mb-4">{brlObra(Number(statusDe.valor))} — escolha o status:</p>
+            <div className="grid grid-cols-1 gap-2">
+              <button onClick={() => mudarPago(statusDe, true)} disabled={salvando}
+                className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold border transition-colors disabled:opacity-60 ${
+                  statusDe.pago ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'
+                }`}>
+                ✅ Pago
+              </button>
+              <button onClick={() => mudarPago(statusDe, false)} disabled={salvando}
+                className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold border transition-colors disabled:opacity-60 ${
+                  !statusDe.pago ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-300 hover:bg-amber-50'
+                }`}>
+                ⏳ A pagar
+              </button>
+            </div>
+            <button onClick={() => setStatusDe(null)} disabled={salvando}
+              className="mt-3 w-full text-xs text-gray-500 hover:text-gray-700 disabled:opacity-60">Cancelar</button>
+          </div>
+        </div>
       )}
     </div>
   )
