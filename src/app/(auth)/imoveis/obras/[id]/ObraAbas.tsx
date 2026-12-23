@@ -97,63 +97,31 @@ function BaseEditavel({ obraId, baseFixo, custoLancado, onSalvo }: {
     onSalvo(n); setEditando(false); router.refresh()
   }
 
-  async function usarCusto() {
-    setSalvando(true); setErro(null)
-    const r = await salvarBaseRetorno(obraId, null) // volta a seguir o custo lançado
-    setSalvando(false)
-    if (!r.ok) { setErro(r.erro); return }
-    onSalvo(null); setEditando(false); router.refresh()
-  }
-
-  return (
-    <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Custo da obra · base do retorno</p>
-          {!editando && (
-            <p className="mt-0.5 text-2xl font-bold text-emerald-900 tabular-nums">{brlObra(base)}</p>
-          )}
-          {!editando && (
-            <p className="mt-0.5 text-[11px] text-emerald-700/80">
-              {baseFixo != null
-                ? 'Valor fixo definido por você. Todos os % abaixo são calculados sobre ele.'
-                : `Seguindo o total de custos lançados (${brlObra(custoLancado)}). Edite para fixar um valor.`}
-            </p>
-          )}
-        </div>
-        {!editando && (
-          <button onClick={abrir} className="text-xs font-semibold text-emerald-700 border border-emerald-300 rounded-lg px-3 py-1.5 hover:bg-emerald-100 transition-colors">
-            ✏️ Editar base
-          </button>
-        )}
+  if (!editando) {
+    return (
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-gray-500">Custo da obra</span>
+        <span className="font-bold text-gray-900 tabular-nums">{brlObra(base)}</span>
+        <button onClick={abrir} title="Editar custo da obra" className="text-gray-400 hover:text-emerald-600 transition-colors">✏️</button>
       </div>
-
-      {editando && (
-        <div className="mt-3 space-y-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm text-emerald-900 font-medium">R$</span>
-            <input
-              autoFocus
-              value={valor}
-              onChange={e => setValor(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') salvar(); if (e.key === 'Escape') setEditando(false) }}
-              inputMode="decimal"
-              placeholder="1.000.000,00"
-              className="w-44 rounded-lg border border-emerald-300 px-3 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-200"
-            />
-            <button onClick={salvar} disabled={salvando} className="text-xs font-semibold text-white bg-emerald-600 rounded-lg px-3 py-1.5 hover:bg-emerald-700 disabled:opacity-50 transition-colors">
-              {salvando ? 'Salvando…' : '✓ Salvar'}
-            </button>
-            <button onClick={() => setEditando(false)} disabled={salvando} className="text-xs font-semibold text-gray-600 border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-100 disabled:opacity-50 transition-colors">
-              ✕
-            </button>
-          </div>
-          <button onClick={usarCusto} disabled={salvando} className="text-[11px] text-emerald-700 underline hover:text-emerald-900 disabled:opacity-50">
-            Usar o total de custos lançados ({brlObra(custoLancado)})
-          </button>
-          {erro && <p className="text-xs text-red-600">{erro}</p>}
-        </div>
-      )}
+    )
+  }
+  return (
+    <div className="flex items-center gap-1.5 text-sm">
+      <span className="text-gray-500">Custo da obra</span>
+      <span className="text-gray-500">R$</span>
+      <input
+        autoFocus
+        value={valor}
+        onChange={e => setValor(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter') salvar(); if (e.key === 'Escape') setEditando(false) }}
+        inputMode="decimal"
+        placeholder="1.000.000,00"
+        className="w-32 rounded-md border border-gray-300 px-2 py-1 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-200"
+      />
+      <button onClick={salvar} disabled={salvando} title="Salvar" className="text-emerald-600 hover:text-emerald-800 disabled:opacity-50 px-1">✓</button>
+      <button onClick={() => setEditando(false)} disabled={salvando} title="Cancelar" className="text-gray-400 hover:text-gray-700 disabled:opacity-50 px-1">✕</button>
+      {erro && <span className="text-xs text-red-600">{erro}</span>}
     </div>
   )
 }
@@ -166,7 +134,10 @@ function RetornoView({ obraId, dados, investTotal }: { obraId: string; dados: Re
 
   return (
     <div className="space-y-5">
-      <BaseEditavel obraId={obraId} baseFixo={baseFixo} custoLancado={investTotal} onSalvo={setBaseFixoLocal} />
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <h3 className="font-semibold text-gray-900 flex items-center gap-2">📊 Retorno esperado</h3>
+        <BaseEditavel obraId={obraId} baseFixo={baseFixo} custoLancado={investTotal} onSalvo={setBaseFixoLocal} />
+      </div>
 
       {/* Receita e retorno — cenário principal */}
       <div>
@@ -281,13 +252,17 @@ export default function ObraAbas({
         {/* RETORNO ESPERADO */}
         <div className={aba === 'retorno' ? '' : 'hidden'}>
           <div className="bg-white border border-gray-200 rounded-xl p-5">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">📊 Retorno esperado</h3>
             {retorno ? (
               <RetornoView obraId={obra.id} dados={retorno} investTotal={investTotal} />
-            ) : obra.retorno_esperado ? (
-              <p className="text-sm text-gray-900 whitespace-pre-line leading-relaxed">{obra.retorno_esperado}</p>
             ) : (
-              <p className="text-sm text-gray-400">Nenhum estudo de retorno lançado. Use ✏️ Editar para incluir.</p>
+              <>
+                <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">📊 Retorno esperado</h3>
+                {obra.retorno_esperado ? (
+                  <p className="text-sm text-gray-900 whitespace-pre-line leading-relaxed">{obra.retorno_esperado}</p>
+                ) : (
+                  <p className="text-sm text-gray-400">Nenhum estudo de retorno lançado. Use ✏️ Editar para incluir.</p>
+                )}
+              </>
             )}
           </div>
         </div>
