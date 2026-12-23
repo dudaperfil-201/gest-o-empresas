@@ -23,14 +23,19 @@ function Selo({ tom, children }: { tom: 'ok' | 'alerta' | 'risco' | 'neutro'; ch
 }
 
 // Link para o documento-fonte (signed URL). Só aparece quando o arquivo existe no bucket.
-function LinkDoc({ href, label = 'Ver documento' }: { href?: string; label?: string }) {
+function LinkDoc({ href, label = 'Ver documento', icon = '📄' }: { href?: string; label?: string; icon?: string }) {
   if (!href) return null
   return (
     <a href={href} target="_blank" rel="noopener noreferrer"
       className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900 hover:underline whitespace-nowrap">
-      📄 {label}
+      {icon} {label}
     </a>
   )
+}
+
+// Link do cartão CNPJ (aparece só quando o arquivo cnpj/<slug>.pdf existe no bucket).
+function LinkCnpj({ href }: { href?: string }) {
+  return <LinkDoc href={href} label="Cartão CNPJ" icon="🪪" />
 }
 
 // Cabeçalho de seção numerado (estilo infográfico)
@@ -112,10 +117,10 @@ export default async function SucessaoPage() {
             <p className="text-xs text-green-700 mt-1">Doada aos filhos em 2020 c/ usufruto vitalício (pais) + incomunicabilidade, impenhorabilidade, inalienabilidade e reversão.</p>
             <div className="mt-3 pl-3 border-l-2 border-slate-200 space-y-1.5">
               <p className="text-xs text-slate-400">detém 100% de ↓</p>
-              <div className="bg-slate-50 rounded-lg px-3 py-1.5 text-sm text-slate-700 flex items-center justify-between gap-2"><span><strong>EME</strong> — Emergência Médica <span className="text-slate-400">(8.129.424 q)</span></span><LinkDoc href={docs['empresas/eme']} label="contrato" /></div>
-              <div className="bg-slate-50 rounded-lg px-3 py-1.5 text-sm text-slate-700 flex items-center justify-between gap-2"><span><strong>Metvisa</strong> <span className="text-slate-400">(1.200.000 q)</span></span><LinkDoc href={docs['empresas/metvisa']} label="contrato" /></div>
+              <div className="bg-slate-50 rounded-lg px-3 py-1.5 text-sm text-slate-700 flex items-center justify-between gap-2"><span><strong>EME</strong> — Emergência Médica <span className="text-slate-400">(8.129.424 q)</span></span><span className="flex items-center gap-3"><LinkDoc href={docs['empresas/eme']} label="contrato" /><LinkCnpj href={docs['cnpj/eme']} /></span></div>
+              <div className="bg-slate-50 rounded-lg px-3 py-1.5 text-sm text-slate-700 flex items-center justify-between gap-2"><span><strong>Metvisa</strong> <span className="text-slate-400">(1.200.000 q)</span></span><span className="flex items-center gap-3"><LinkDoc href={docs['empresas/metvisa']} label="contrato" /><LinkCnpj href={docs['cnpj/metvisa']} /></span></div>
             </div>
-            <div className="mt-3"><LinkDoc href={docs['empresas/ob-holding']} label="Ver contrato (OB Holding)" /></div>
+            <div className="mt-3 flex flex-wrap gap-4"><LinkDoc href={docs['empresas/ob-holding']} label="Ver contrato (OB Holding)" /><LinkCnpj href={docs['cnpj/ob-holding']} /></div>
           </div>
 
           {/* Black Fortune */}
@@ -129,7 +134,7 @@ export default async function SucessaoPage() {
             <div className="mt-3 pl-3 border-l-2 border-slate-200">
               <p className="text-xs text-slate-400">holding patrimonial</p>
             </div>
-            <div className="mt-3"><LinkDoc href={docs['empresas/black-fortune']} label="Ver contrato (Black Fortune)" /></div>
+            <div className="mt-3 flex flex-wrap gap-4"><LinkDoc href={docs['empresas/black-fortune']} label="Ver contrato (Black Fortune)" /><LinkCnpj href={docs['cnpj/black-fortune']} /></div>
           </div>
 
           {/* PAN */}
@@ -142,10 +147,10 @@ export default async function SucessaoPage() {
             <p className="text-xs text-green-700 mt-1">Como a Black Fortune é dos filhos (usufruto + gravames), a PAN entrou <strong>na estrutura blindada</strong> — não está mais no nome pessoal do patriarca.</p>
             <div className="mt-3 pl-3 border-l-2 border-slate-200 space-y-1.5">
               <p className="text-xs text-slate-400">detém 100% de ↓</p>
-              <div className="bg-slate-50 rounded-lg px-3 py-1.5 text-sm text-slate-700 flex items-center justify-between gap-2"><span><strong>IMG</strong> — Ind. Máquinas <span className="text-slate-400">(2.120.000 q)</span></span><LinkDoc href={docs['empresas/img']} label="contrato" /></div>
+              <div className="bg-slate-50 rounded-lg px-3 py-1.5 text-sm text-slate-700 flex items-center justify-between gap-2"><span><strong>IMG</strong> — Ind. Máquinas <span className="text-slate-400">(2.120.000 q)</span></span><span className="flex items-center gap-3"><LinkDoc href={docs['empresas/img']} label="contrato" /><LinkCnpj href={docs['cnpj/img']} /></span></div>
               <p className="text-xs text-slate-500">IMG tem cláusula de <strong>apuração de haveres</strong> (herdeiro/incapaz recebe valor, não entra). É a cedente do FIDC.</p>
             </div>
-            <div className="mt-3"><LinkDoc href={docs['empresas/pan']} label="Ver contrato (PAN)" /></div>
+            <div className="mt-3 flex flex-wrap gap-4"><LinkDoc href={docs['empresas/pan']} label="Ver contrato (PAN)" /><LinkCnpj href={docs['cnpj/pan']} /></div>
           </div>
 
           {/* Oyster */}
@@ -156,7 +161,7 @@ export default async function SucessaoPage() {
             </div>
             <p className="text-xs text-slate-500 mt-0.5">Soc. unipessoal · <strong>100% Janara</strong> (150.000 q) — empresa operacional da esposa do Eduardo.</p>
             <p className="text-xs text-amber-700 mt-1">⚠️ Contrato qualifica o regime como “comunhão parcial”, mas é <strong>separação total</strong> — corrigir.</p>
-            <div className="mt-2"><LinkDoc href={docs['empresas/oyster']} label="Ver contrato (Oyster)" /></div>
+            <div className="mt-2 flex flex-wrap gap-4"><LinkDoc href={docs['empresas/oyster']} label="Ver contrato (Oyster)" /><LinkCnpj href={docs['cnpj/oyster']} /></div>
           </div>
 
           {/* Seastar */}
@@ -167,7 +172,7 @@ export default async function SucessaoPage() {
             </div>
             <p className="text-xs text-slate-500 mt-0.5">Soc. unipessoal · <strong>100% Ana Carolina</strong> (150.000 q) — empresa operacional da esposa do Sérgio Filho (constituída 2024).</p>
             <p className="text-xs text-slate-500 mt-1">Par da Oyster — cada nora tem a sua. Regime <strong>separação de bens</strong> (consta certo aqui ✅).</p>
-            <div className="mt-2"><LinkDoc href={docs['empresas/seastar']} label="Ver contrato (Seastar)" /></div>
+            <div className="mt-2 flex flex-wrap gap-4"><LinkDoc href={docs['empresas/seastar']} label="Ver contrato (Seastar)" /><LinkCnpj href={docs['cnpj/seastar']} /></div>
           </div>
 
           {/* Summit */}
@@ -178,7 +183,7 @@ export default async function SucessaoPage() {
             </div>
             <p className="text-xs text-slate-500 mt-0.5">Soc. unipessoal · <strong>100% Roseli</strong> (110.000 q) — confecção/vestuário e pranchas de surf. Era da Ana Carolina, passou p/ a Roseli em 2023.</p>
             <p className="text-xs text-slate-500 mt-1">Empresa operacional da matriarca. Comunhão universal → <strong>50% é do Sérgio pai</strong> (massa comum).</p>
-            <div className="mt-2"><LinkDoc href={docs['empresas/summit']} label="Ver contrato (Summit)" /></div>
+            <div className="mt-2 flex flex-wrap gap-4"><LinkDoc href={docs['empresas/summit']} label="Ver contrato (Summit)" /><LinkCnpj href={docs['cnpj/summit']} /></div>
           </div>
         </div>
       </Secao>
