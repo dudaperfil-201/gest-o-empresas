@@ -184,7 +184,7 @@ export default function ObraAbas({
   custos: ObraCusto[]
   docsIniciais: DocObra[]
 }) {
-  const [aba, setAba] = useState<AbaId>('observacoes')
+  const [aba, setAba] = useState<AbaId | null>(null)
 
   const retorno = lerRetorno(obra.retorno_esperado)
   const investTotal = custos.reduce((s, c) => s + (Number(c.valor) || 0), 0)
