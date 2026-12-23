@@ -5,11 +5,6 @@ import { useRouter } from 'next/navigation'
 import { salvarCusto, removerCusto } from '@/app/actions/obras'
 import { brlObra, type ObraCusto } from '@/lib/obras'
 
-const fmtData = (iso: string | null) => {
-  if (!iso) return ''
-  try { return new Date(iso + 'T00:00:00').toLocaleDateString('pt-BR') } catch { return iso }
-}
-
 type Rascunho = { descricao: string; categoria: string; fornecedor: string; data: string; valor: string; pago: boolean }
 const VAZIO: Rascunho = { descricao: '', categoria: '', fornecedor: '', data: '', valor: '', pago: false }
 
@@ -75,9 +70,6 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
       <td className={td}>
         <input className={inp} value={d.descricao} onChange={e => setD({ ...d, descricao: e.target.value })}
           placeholder="Descrição *" autoFocus />
-      </td>
-      <td className={td}>
-        <input className={inp} type="date" value={d.data} onChange={e => setD({ ...d, data: e.target.value })} />
       </td>
       <td className={td}>
         <input className={`${inp} text-right`} inputMode="decimal" value={d.valor}
@@ -157,7 +149,6 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
           <thead>
             <tr className="bg-gray-50 text-xs border-b border-gray-200">
               <th className={th}>Descrição</th>
-              <th className={th}>Data</th>
               <th className={`${th} text-right`}>Valor</th>
               <th className={`${th} text-center`}>Pago</th>
               <th className={`${th} text-right`}>Ações</th>
@@ -165,7 +156,7 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
           </thead>
           <tbody className="divide-y divide-gray-100">
             {custos.length === 0 && !novo && (
-              <tr><td colSpan={5} className="text-center text-gray-400 py-6">Nenhum gasto lançado ainda.</td></tr>
+              <tr><td colSpan={4} className="text-center text-gray-400 py-6">Nenhum gasto lançado ainda.</td></tr>
             )}
             {custos.map(c => (
               editId === c.id ? (
@@ -175,7 +166,6 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
                   <td className={td}>
                     <span className="text-gray-900">{c.descricao}</span>
                   </td>
-                  <td className={`${td} text-gray-500 whitespace-nowrap`}>{fmtData(c.data) || '—'}</td>
                   <td className={`${td} text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap`}>{brlObra(Number(c.valor))}</td>
                   <td className={`${td} text-center`}>
                     {c.pago
@@ -194,7 +184,7 @@ export default function CustosObra({ obraId, custos, orcamento }: { obraId: stri
           {custos.length > 0 && (
             <tfoot>
               <tr className="border-t-2 border-gray-200 bg-gray-50 font-semibold">
-                <td className={`${td} text-gray-700`} colSpan={2}>Total</td>
+                <td className={`${td} text-gray-700`}>Total</td>
                 <td className={`${td} text-right text-gray-900 tabular-nums`}>{brlObra(total)}</td>
                 <td className={td} colSpan={2}></td>
               </tr>
